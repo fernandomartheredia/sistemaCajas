@@ -1,0 +1,121 @@
+         TITLE 'ALTA VISITAS'                                           00010079
+MCVIS54  DFHMSD TYPE=&SYSPARM,MODE=INOUT,CTRL=(FREEKB,FRSET),          *00020079
+               LANG=COBOL,TIOAPFX=YES,COLOR=BLUE,TERM=3270-2            00030079
+                                                                        00040079
+MCVIS54 DFHMDI SIZE=(24,80)                                             00050079
+         DFHMDF POS=(2,22),LENGTH=28,                                  *00060079
+               INITIAL='SISTEMA DE CAJAS SEGURIDAD'                     00070079
+         DFHMDF POS=(2,51),LENGTH=1,ATTRB=PROT                          00080079
+                                                                        00090079
+         DFHMDF POS=(02,02),LENGTH=12,INITIAL='S454-MCVIS54'            00100079
+                                                                        00110079
+         DFHMDF POS=(02,69),LENGTH=08,INITIAL='PCSVIS54'                00120079
+                                                                        00130079
+         DFHMDF POS=(6,26),LENGTH=12,INITIAL='ALTA VISITAS',COLOR=GREEN 00140079
+         DFHMDF POS=(4,39),LENGTH=1,ATTRB=PROT                          00150079
+                                                                        00160079
+FECHA    DFHMDF POS=(03,69),LENGTH=10,ATTRB=PROT,INITIAL='99-99-9999'   00170079
+         DFHMDF POS=(03,81),LENGTH=01,ATTRB=(ASKIP,PROT)                00180079
+                                                                        00190079
+LTIPDO   DFHMDF POS=(07,09),LENGTH=15,INITIAL='TIPO DOCUMENTO:',       *00200079
+               ATTRB=(PROT,DRK,FSET),COLOR=NEUTRAL                      00210079
+TIPDOC   DFHMDF POS=(07,31),LENGTH=02,PICIN='X(02)',PICOUT='X(02)',    *00220079
+               COLOR=GREEN,ATTRB=(PROT,DRK,FSET)                        00230079
+         DFHMDF POS=(07,34),LENGTH=01,ATTRB=(ASKIP,PROT)                00240079
+                                                                        00250079
+LNUMDO   DFHMDF POS=(09,09),LENGTH=15,INITIAL='NRO. DOCUMENTO:',       *00260079
+               ATTRB=(PROT,DRK,FSET),COLOR=NEUTRAL                      00270079
+NUMDOC   DFHMDF POS=(09,31),LENGTH=11,PICIN='9(11)',PICOUT='9(11)',    *00280079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00290079
+         DFHMDF POS=(09,43),LENGTH=01,ATTRB=(ASKIP,PROT)                00300079
+                                                                        00310079
+PF5      DFHMDF POS=(10,25),LENGTH=13,INITIAL='PF5:  ENTRADA',         *00320079
+               COLOR=NEUTRAL                                            00330079
+         DFHMDF POS=(10,39),LENGTH=01,ATTRB=(ASKIP,PROT)                00340079
+                                                                        00350079
+LNROCA   DFHMDF POS=(11,09),LENGTH=10,INITIAL='NRO. CAJA:',            *00360079
+               ATTRB=(PROT,DRK,FSET),COLOR=NEUTRAL                      00370079
+NROCAJ   DFHMDF POS=(11,31),LENGTH=03,PICOUT='9(03)',PICIN='9(03)',    *00380079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00390079
+         DFHMDF POS=(11,35),LENGTH=01,ATTRB=(ASKIP,PROT)                00400079
+                                                                        00410079
+PF7      DFHMDF POS=(12,25),LENGTH=12,INITIAL='PF7:  SALIDA',          *00420079
+               COLOR=NEUTRAL                                            00430079
+         DFHMDF POS=(12,38),LENGTH=01,ATTRB=(ASKIP,PROT)                00440079
+                                                                        00450079
+LTIT     DFHMDF POS=(13,09),LENGTH=12,INITIAL='TITULARIDAD:',          *00460079
+               ATTRB=(PROT,DRK,FSET),COLOR=NEUTRAL                      00470079
+TIT      DFHMDF POS=(13,31),LENGTH=01,PICOUT='X(01)',PICIN='X(01)',    *00480079
+               COLOR=GREEN,ATTRB=(PROT,DRK,FSET)                        00490079
+         DFHMDF POS=(13,33),LENGTH=01,ATTRB=(ASKIP,PROT)                00500079
+                                                                        00510079
+LFECIN   DFHMDF POS=(15,09),LENGTH=14,INITIAL='FECHA INGRESO:',        *00520079
+               ATTRB=(PROT,DRK,FSET),COLOR=NEUTRAL                      00530079
+DIAING   DFHMDF POS=(15,31),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *00540079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00550079
+SEP01    DFHMDF POS=(15,34),LENGTH=01,INITIAL='/',                     *00560079
+               ATTRB=(ASKIP,DRK,PROT)                                   00570079
+MESING   DFHMDF POS=(15,37),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *00580079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00590079
+SEP02    DFHMDF POS=(15,40),LENGTH=01,INITIAL='/',                     *00600079
+               ATTRB=(ASKIP,DRK,PROT)                                   00610079
+ANIING   DFHMDF POS=(15,43),LENGTH=04,PICOUT='9(04)',PICIN='9(04)',    *00620079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00630079
+         DFHMDF POS=(15,48),LENGTH=01,ATTRB=(ASKIP,PROT)                00640079
+                                                                        00650079
+LHORIN   DFHMDF POS=(16,09),LENGTH=13,INITIAL='HORA INGRESO:',         *00660079
+               ATTRB=(PROT,DRK,FSET),COLOR=NEUTRAL                      00670079
+HORING   DFHMDF POS=(16,31),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *00680079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00690079
+SEP03    DFHMDF POS=(16,34),LENGTH=01,INITIAL=':',                     *00700079
+               ATTRB=(ASKIP,DRK,PROT)                                   00710079
+MINING   DFHMDF POS=(16,37),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *00720079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00730079
+SEP04    DFHMDF POS=(16,40),LENGTH=01,INITIAL=':',                     *00740079
+               ATTRB=(ASKIP,DRK,PROT)                                   00750079
+SEGING   DFHMDF POS=(16,43),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *00760079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00770079
+         DFHMDF POS=(16,46),LENGTH=01,ATTRB=(ASKIP,PROT)                00780079
+                                                                        00790079
+LFESAL   DFHMDF POS=(18,09),LENGTH=13,INITIAL='FECHA SALIDA:',         *00800079
+               ATTRB=(PROT,DRK,FSET),COLOR=NEUTRAL                      00810079
+DIASAL   DFHMDF POS=(18,31),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *00820079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00830079
+SEP05    DFHMDF POS=(18,34),LENGTH=01,INITIAL='/',                     *00840079
+               ATTRB=(ASKIP,DRK,PROT)                                   00850079
+MESSAL   DFHMDF POS=(18,37),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *00860079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00870079
+SEP06    DFHMDF POS=(18,40),LENGTH=01,INITIAL='/',                     *00880079
+               ATTRB=(ASKIP,DRK,PROT)                                   00890079
+ANISAL   DFHMDF POS=(18,43),LENGTH=04,PICOUT='9(04)',PICIN='9(04)',    *00900079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00910079
+         DFHMDF POS=(18,48),LENGTH=01,ATTRB=(ASKIP,PROT)                00920079
+                                                                        00930079
+                                                                        00940079
+LHOSAL   DFHMDF POS=(19,09),LENGTH=12,INITIAL='HORA SALIDA:',          *00950079
+               ATTRB=(PROT,DRK,FSET),COLOR=NEUTRAL                      00960079
+HORSAL   DFHMDF POS=(19,31),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *00970079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    00980079
+SEP07    DFHMDF POS=(19,34),LENGTH=01,INITIAL=':',                     *00990079
+               ATTRB=(ASKIP,DRK,PROT)                                   01000079
+MINSAL   DFHMDF POS=(19,37),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *01010079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    01020079
+SEP08    DFHMDF POS=(19,40),LENGTH=01,INITIAL=':',                     *01030079
+               ATTRB=(ASKIP,DRK,PROT)                                   01040079
+SEGSAL   DFHMDF POS=(19,43),LENGTH=02,PICOUT='9(02)',PICIN='9(02)',    *01050079
+               COLOR=GREEN,ATTRB=(PROT,DRK,NUM,FSET)                    01060079
+         DFHMDF POS=(19,46),LENGTH=01,ATTRB=(ASKIP,PROT)                01070079
+                                                                        01080079
+                                                                        01090079
+MSG      DFHMDF POS=(21,04),LENGTH=64,ATTRB=PROT,COLOR=YELLOW,         *01100079
+               PICOUT='X(64)'                                           01110079
+RESP     DFHMDF POS=(21,69),LENGTH=04,ATTRB=PROT,COLOR=RED,            *01120079
+               PICOUT='X(04)',HILIGHT=UNDERLINE                         01130079
+RESP2    DFHMDF POS=(21,74),LENGTH=04,ATTRB=PROT,COLOR=RED,            *01140079
+               PICOUT='X(04)',HILIGHT=UNDERLINE                         01150079
+         DFHMDF POS=(21,79),LENGTH=01,ATTRB=(ASKIP,PROT)                01160079
+         DFHMDF POS=(24,25),LENGTH=11,INITIAL='PF3:Limpiar'             01170079
+         DFHMDF POS=(24,45),LENGTH=10,INITIAL='PF12:Salir'              01180079
+         DFHMSD TYPE=FINAL                                              01190079
+         END                                                            01200079
+

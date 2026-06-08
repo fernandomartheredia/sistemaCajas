@@ -1,0 +1,81 @@
+         TITLE 'ALTA RELACION CLIENTE-CAJA'                             00010059
+MCSA554 DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL,STORAGE=AUTO,       *00020031
+               CTRL=(FREEKB,FRSET),TERM=3270,TIOAPFX=YES,EXTATT=NO,    *00030030
+               MAPATTS=(COLOR,HILIGHT)                                  00040030
+MCSA554 DFHMDI SIZE=(24,80)                                             00050031
+MAPNAME DFHMDF POS=(01,01),COLOR=BLUE,                                 *00060037
+               LENGTH=07,                                              *00061031
+               ATTRB=(ASKIP,FSET,NORM),                                *00062031
+               INITIAL='MCSA554'                                        00070035
+        DFHMDF POS=(01,23),COLOR=BLUE,                                 *00080059
+               LENGTH=29,                                              *00081031
+               INITIAL='SISTEMA DE CAJAS DE SEGURIDAD'                  00090059
+PGM     DFHMDF POS=(01,69),                                            *00100031
+               LENGTH=08,COLOR=BLUE,                                   *00100137
+               ATTRB=(ASKIP,NORM),                                     *00101031
+               INITIAL='PCSAX554'                                       00110056
+TRANSID DFHMDF POS=(02,01),COLOR=BLUE,                                 *00120037
+               LENGTH=04,                                              *00121031
+               ATTRB=(ASKIP,NORM),                                     *00122031
+               INITIAL='S554'                                           00123031
+SYSDATE DFHMDF POS=(02,69),LENGTH=10,ATTRB=(ASKIP,NORM),               *00130031
+               INITIAL='99-99-9999',COLOR=BLUE                          00140040
+         DFHMDF POS=(02,23),LENGTH=29,ATTRB=(ASKIP,BRT),COLOR=GREEN,   *00150059
+               INITIAL='ALTA DE RELACION CLIENTE/CAJA'                  00160054
+SYSTIME  DFHMDF POS=(03,69),LENGTH=11,ATTRB=(ASKIP,NORM),              *00170045
+               INITIAL='99:99:99:99',COLOR=BLUE                         00180039
+         DFHMDF POS=(05,12),LENGTH=23,ATTRB=(PROT,ASKIP),              *00190054
+               INITIAL='INGRESO DE INFORMACION:',COLOR=NEUTRAL          00200059
+         DFHMDF POS=(07,12),LENGTH=17,ATTRB=(PROT,ASKIP),              *00230054
+               INITIAL='TIPO DOC.TITULAR:',COLOR=NEUTRAL                00240054
+TIPDOC   DFHMDF POS=(07,30),LENGTH=02,HILIGHT=UNDERLINE,PICIN='X(02)', *00250054
+               ATTRB=(IC,UNPROT,FSET),COLOR=GREEN                       00260060
+         DFHMDF POS=(07,33),LENGTH=01,ATTRB=ASKIP                       00270054
+         DFHMDF POS=(08,12),LENGTH=17,ATTRB=(PROT),                    *00280054
+               INITIAL='NRO. DOC.TITULAR:',COLOR=NEUTRAL                00281054
+NRODOC   DFHMDF POS=(08,30),LENGTH=11,HILIGHT=UNDERLINE,,COLOR=GREEN,  *00290060
+               ATTRB=(NUM,UNPROT,FSET),PICIN='9(11)',PICOUT='9(11)'     00300041
+         DFHMDF POS=(08,42),LENGTH=01,ATTRB=ASKIP                       00310054
+NROBOX   DFHMDF POS=(09,12),LENGTH=17,INITIAL='NRO DE CAJA.....:',     *00350054
+               COLOR=NEUTRAL                                            00351037
+NUMBOX   DFHMDF POS=(09,30),LENGTH=03,HILIGHT=UNDERLINE,PICIN='9(03)', *00360054
+               ATTRB=(UNPROT,NUM,FSET),PICOUT='9(03)',COLOR=GREEN       00370060
+         DFHMDF POS=(09,34),LENGTH=01,ATTRB=ASKIP                       00380054
+NROCTA   DFHMDF POS=(12,12),LENGTH=17,INITIAL='NRO DE CUENTA...:',     *00390054
+               COLOR=NEUTRAL                                            00391037
+NUMCTA   DFHMDF POS=(12,30),LENGTH=05,HILIGHT=UNDERLINE,PICIN='9(05)', *00400054
+               ATTRB=(UNPROT,NUM,FSET),PICOUT='9(05)'                   00401041
+         DFHMDF POS=(12,36),LENGTH=01,ATTRB=ASKIP                       00410054
+TDOCAU   DFHMDF POS=(13,12),LENGTH=17,INITIAL='TIPO DOC. AUTOR.:',     *00420054
+               COLOR=NEUTRAL                                            00421037
+TDOCAUT  DFHMDF POS=(13,30),LENGTH=02,HILIGHT=UNDERLINE,PICIN='X(02)', *00430054
+               ATTRB=(UNPROT,FSET),INITIAL='  '                         00431053
+         DFHMDF POS=(13,33),LENGTH=01,ATTRB=ASKIP                       00440054
+NDOCAU   DFHMDF POS=(14,12),LENGTH=17,INITIAL='NRO. DOC. AUT...:',     *00450057
+               COLOR=NEUTRAL                                            00451037
+NDOCAUT  DFHMDF POS=(14,30),LENGTH=11,HILIGHT=UNDERLINE,               *00460054
+               ATTRB=(NUM,UNPROT,FSET),PICIN='9(11)',PICOUT='9(11)'     00461041
+         DFHMDF POS=(14,42),LENGTH=01,ATTRB=ASKIP                       00470054
+PORCOM   DFHMDF POS=(15,12),LENGTH=17,INITIAL='PORC. COMISION..:',     *00480057
+               COLOR=NEUTRAL                                            00481037
+PORCOMI  DFHMDF POS=(15,30),LENGTH=03,HILIGHT=UNDERLINE,PICIN='9(03)', *00490054
+               ATTRB=(NUM,UNPROT,FSET),PICOUT='9(03)'                   00491042
+         DFHMDF POS=(15,34),LENGTH=01,ATTRB=ASKIP                       00500054
+DIA      DFHMDF POS=(16,12),LENGTH=17,INITIAL='FECHA DE ALTA...:',     *00510054
+               COLOR=NEUTRAL                                            00511038
+DAY      DFHMDF POS=(16,30),LENGTH=02,HILIGHT=UNDERLINE,PICIN='9(02)', *00520054
+               ATTRB=(NUM,UNPROT,FSET),PICOUT='9(02)'                   00521042
+MES      DFHMDF POS=(16,33),LENGTH=01,INITIAL='/',COLOR=NEUTRAL         00530054
+MONTH    DFHMDF POS=(16,35),LENGTH=02,HILIGHT=UNDERLINE,PICIN='9(02)', *00540054
+               ATTRB=(NUM,UNPROT,FSET),PICOUT='9(02)'                   00541042
+ANIO     DFHMDF POS=(16,38),LENGTH=01,INITIAL='/',COLOR=NEUTRAL         00550054
+YEAR     DFHMDF POS=(16,40),LENGTH=04,HILIGHT=UNDERLINE,PICIN='9(04)', *00560054
+               ATTRB=(NUM,UNPROT,FSET),PICOUT='9(04)'                   00561042
+         DFHMDF POS=(16,45),LENGTH=01,ATTRB=ASKIP                       00570054
+MSSG     DFHMDF POS=(20,04),LENGTH=72,COLOR=YELLOW,                    *00580051
+               ATTRB=(PROT,ASKIP),PICOUT='X(72)'                        00590043
+TECPF5   DFHMDF POS=(23,33),LENGTH=13,INITIAL='PF5:RESTAURAR'           00590158
+         DFHMDF POS=(23,65),LENGTH=11,INITIAL='PF12:VOLVER'             00593055
+         DFHMSD TYPE=FINAL                                              00650030
+         END                                                            00660030
+

@@ -1,0 +1,94 @@
+         TITLE 'CONSULTA CAJAS DE SEGURIDAD'                            00001000
+MAP0554  DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL,STORAGE=AUTO,      *00010000
+               CTRL=(FREEKB,FRSET),TERM=3270,TIOAPFX=YES,EXTATT=NO,    *00020000
+               MAPATTS=(COLOR,HILIGHT)                                  00030000
+MAP0554  DFHMDI SIZE=(24,80)                                            00040000
+MAPNAME  DFHMDF POS=(01,01),LENGTH=07,ATTRB=(ASKIP,FSET,NORM),         *00050000
+               INITIAL='MAP0554'                                        00060000
+         DFHMDF POS=(01,23),LENGTH=29,                                 *00070000
+               INITIAL='SISTEMA DE CAJAS DE SEGURIDAD'                  00080000
+PGM      DFHMDF POS=(01,69),LENGTH=08,ATTRB=(ASKIP,NORM),              *00090000
+               INITIAL='PGMMOD54'                                       00100000
+TRANSID  DFHMDF POS=(02,01),LENGTH=04,ATTRB=(ASKIP,NORM),INITIAL='T554' 00110000
+SYSDATE  DFHMDF POS=(02,69),LENGTH=10,ATTRB=(ASKIP,NORM),              *00120000
+               INITIAL='99-99-9999'                                     00130000
+         DFHMDF POS=(03,15),LENGTH=39,ATTRB=(ASKIP,BRT),               *00140000
+               INITIAL='CONSULTA DE CONTRATOS CAJA DE SEGURIDAD'        00150000
+SYSTIME  DFHMDF POS=(03,68),LENGTH=11,ATTRB=(ASKIP,NORM),              *00160000
+               INITIAL='99:99:99:99'                                    00170000
+         DFHMDF POS=(05,16),LENGTH=09,ATTRB=(PROT,ASKIP),              *00180000
+               INITIAL='TIPO DOC:',COLOR=NEUTRAL                        00190003
+TIPDOC   DFHMDF POS=(05,26),LENGTH=02,HILIGHT=UNDERLINE,PICIN='X(02)', *00200000
+               ATTRB=(PROT,FSET)                                        00210005
+         DFHMDF POS=(05,29),LENGTH=01,ATTRB=ASKIP                       00220000
+         DFHMDF POS=(05,42),LENGTH=09,ATTRB=(PROT),INITIAL='NRO. DOC:',*00230003
+               COLOR=NEUTRAL                                            00231003
+NRODOC   DFHMDF POS=(05,52),LENGTH=11,HILIGHT=UNDERLINE,PICIN='9(11)', *00240001
+               ATTRB=(NUM,PROT,FSET)                                    00250005
+         DFHMDF POS=(05,64),LENGTH=01,ATTRB=ASKIP                       00260000
+NOMAP    DFHMDF POS=(07,10),LENGTH=15,INITIAL='NOMBRE Y APELLIDO:',    *00270003
+               COLOR=NEUTRAL                                            00271003
+NOMAPE   DFHMDF POS=(07,26),LENGTH=38,COLOR=TURQUOISE,                 *00280004
+               ATTRB=(ASKIP,PROT,FSET),PICOUT='X(38)'                   00290001
+         DFHMDF POS=(07,65),LENGTH=01,ATTRB=ASKIP                       00300000
+         DFHMDF POS=(09,07),LENGTH=18,INITIAL='CAJAS CONTRATADAS:',    *00310002
+               COLOR=NEUTRAL                                            00311001
+SEL1     DFHMDF POS=(11,07),LENGTH=01,HILIGHT=UNDERLINE,COLOR=GREEN,   *00312002
+               ATTRB=(UNPROT,FSET)                                      00313002
+         DFHMDF POS=(11,10),LENGTH=03,INITIAL='NRO',COLOR=NEUTRAL       00314003
+NUMBOX1  DFHMDF POS=(11,14),LENGTH=03,                                 *00330003
+               ATTRB=PROT,PICOUT='X(03)',COLOR=YELLOW                   00340004
+SEL2     DFHMDF POS=(11,21),LENGTH=01,HILIGHT=UNDERLINE,COLOR=GREEN,   *00341002
+               ATTRB=(UNPROT,FSET)                                      00341102
+         DFHMDF POS=(11,24),LENGTH=03,INITIAL='NRO',COLOR=NEUTRAL       00341203
+NUMBOX2  DFHMDF POS=(11,28),LENGTH=03,                                 *00342003
+               ATTRB=PROT,PICOUT='X(03)',COLOR=YELLOW                   00343004
+SEL3     DFHMDF POS=(11,35),LENGTH=01,HILIGHT=UNDERLINE,COLOR=GREEN,   *00344002
+               ATTRB=(UNPROT,FSET)                                      00344102
+         DFHMDF POS=(11,38),LENGTH=03,INITIAL='NRO',COLOR=NEUTRAL       00344203
+NUMBOX3  DFHMDF POS=(11,42),LENGTH=03,                                 *00345003
+               ATTRB=PROT,PICOUT='X(03)',COLOR=YELLOW                   00346004
+SEL4     DFHMDF POS=(11,49),LENGTH=01,HILIGHT=UNDERLINE,COLOR=GREEN,   *00347002
+               ATTRB=(UNPROT,FSET)                                      00347102
+         DFHMDF POS=(11,52),LENGTH=03,INITIAL='NRO',COLOR=NEUTRAL       00347203
+NUMBOX4  DFHMDF POS=(11,56),LENGTH=03,                                 *00348003
+               ATTRB=PROT,PICOUT='X(03)',COLOR=YELLOW                   00349004
+         DFHMDF POS=(14,07),LENGTH=30,                                 *00380002
+               INITIAL='DATOS CONTRATO CAJA SEGURIDAD',COLOR=NEUTRAL    00390001
+NROCTA   DFHMDF POS=(16,11),LENGTH=14,INITIAL='NRO DE CUENTA:',        *00400002
+               COLOR=NEUTRAL                                            00401001
+NUMCTA   DFHMDF POS=(16,26),LENGTH=05,ATTRB=PROT,PICOUT='ZZZZ9'         00410002
+TDOCAU   DFHMDF POS=(18,12),LENGTH=13,INITIAL='TIPO DOC AUT:',         *00440003
+               COLOR=NEUTRAL                                            00441003
+TDOCAUT  DFHMDF POS=(18,26),LENGTH=02,PICOUT='X(02)',                  *00450002
+               ATTRB=(ASKIP,PROT,FSET)                                  00460002
+NDOCAU   DFHMDF POS=(18,39),LENGTH=12,INITIAL='NRO DOC AUT:',          *00480003
+               COLOR=NEUTRAL                                            00481003
+NDOCAUT  DFHMDF POS=(18,52),LENGTH=11,PICOUT='9(11)',                  *00490002
+               ATTRB=(ASKIP,PROT,FSET)                                  00500002
+PORCOM   DFHMDF POS=(20,10),LENGTH=15,INITIAL='PORC. COMISION:',       *00520003
+               COLOR=NEUTRAL                                            00521003
+PORCOMI  DFHMDF POS=(20,26),LENGTH=03,PICOUT='ZZZ',                    *00530002
+               ATTRB=(ASKIP,PROT,FSET)                                  00540002
+         DFHMDF POS=(20,30),LENGTH=01,INITIAL='%',COLOR=NEUTRAL         00541002
+DIA      DFHMDF POS=(20,40),LENGTH=11,INITIAL='FECHA ALTA:',           *00560003
+               COLOR=NEUTRAL                                            00561003
+DAY      DFHMDF POS=(20,52),LENGTH=02,PICOUT='9(02)',                  *00570002
+               ATTRB=(NUM,PROT,FSET)                                    00580002
+MES      DFHMDF POS=(20,55),LENGTH=01,ATTRB=(ASKIP,PROT),INITIAL='/',  *00590003
+               COLOR=NEUTRAL                                            00591003
+MONTH    DFHMDF POS=(20,57),LENGTH=02,PICOUT='9(02)',                  *00600002
+               ATTRB=(NUM,PROT,FSET)                                    00610002
+ANIO     DFHMDF POS=(20,60),LENGTH=01,ATTRB=(ASKIP,PROT),INITIAL='/',  *00620003
+               COLOR=NEUTRAL                                            00621003
+YEAR     DFHMDF POS=(20,62),LENGTH=04,PICOUT='9(04)',                  *00630002
+               ATTRB=(NUM,PROT,FSET)                                    00640002
+MSSG     DFHMDF POS=(22,04),LENGTH=72,HILIGHT=UNDERLINE,COLOR=GREEN,   *00660000
+               ATTRB=(PROT,ASKIP)                                       00670000
+         DFHMDF POS=(24,02),LENGTH=12,INITIAL='PF3:CANCELAR'            00680002
+         DFHMDF POS=(24,19),LENGTH=20,INITIAL='ENTER:BUSCAR CLIENTE'    00690002
+         DFHMDF POS=(24,44),LENGTH=20,INITIAL='PF5:SELECCIONAR CAJA'    00700002
+         DFHMDF POS=(24,69),LENGTH=10,INITIAL='PF12:SALIR'              00710002
+         DFHMSD TYPE=FINAL                                              00720000
+         END                                                            00730000
+

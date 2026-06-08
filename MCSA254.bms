@@ -1,0 +1,129 @@
+                                                                        00001063
+*---------------------------------------------------------------------* 00002063
+*  MAPA MENU PRINCIPAL DE SISTEMA DE CAJAS DE SEGURIDAD               * 00003063
+*---------------------------------------------------------------------* 00004163
+                                                                        00005063
+         TITLE 'MAPA CONSULTA DE CAJAS'                                 00010068
+MCSA254  DFHMSD TYPE=&SYSPARM,MODE=INOUT,CTRL=(FREEKB,FRSET),          *00020073
+               LANG=COBOL,TIOAPFX=YES,COLOR=TURQUOISE,TERM=3270-2       00030046
+                                                                        00040001
+MCSA254  DFHMDI SIZE=(24,80)                                            00050073
+                                                                        00050177
+         DFHMDF POS=(01,1),LENGTH=7,ATTRB=PROT,                        *00051077
+               INITIAL='MCSA254',COLOR=BLUE                             00052077
+                                                                        00053077
+         DFHMDF POS=(02,1),LENGTH=4,ATTRB=PROT,                        *00054077
+               INITIAL='A254',COLOR=BLUE                                00055077
+                                                                        00056077
+         DFHMDF POS=(1,23),LENGTH=26,COLOR=BLUE,ATTRB=(ASKIP,BRT),     *00060077
+               INITIAL='SISTEMA CAJAS DE SEGURIDAD'                     00061060
+         DFHMDF POS=(1,49),LENGTH=1,ATTRB=PROT                          00080077
+                                                                        00090001
+         DFHMDF POS=(01,69),LENGTH=8,ATTRB=PROT,                       *00090177
+               INITIAL='PCSAC254',COLOR=BLUE                            00090277
+                                                                        00090377
+         DFHMDF POS=(2,26),LENGTH=17,COLOR=GREEN,ATTRB=(ASKIP,BRT),    *00091077
+               INITIAL='CONSULTA DE CAJAS'                              00092067
+         DFHMDF POS=(2,44),LENGTH=1,ATTRB=PROT                          00093077
+                                                                        00111038
+FECHA    DFHMDF POS=(02,69),LENGTH=10,ATTRB=PROT,INITIAL='99-99-9999', *00112077
+               PICOUT='X(10)',COLOR=BLUE                                00113050
+                                                                        00131041
+HORA     DFHMDF POS=(03,69),LENGTH=11,ATTRB=(ASKIP,NORM),              *00131177
+               INITIAL='99:99:99:99',COLOR=BLUE                         00131277
+                                                                        00131377
+         DFHMDF POS=(05,07),LENGTH=15,ATTRB=(ASKIP,PROT),              *00132079
+               INITIAL='TIPO DE CAJA..:',COLOR=NEUTRAL                  00133079
+                                                                        00133177
+TIPO     DFHMDF POS=(05,23),LENGTH=05,PICIN='X(05)',                   *00134079
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00135067
+                                                                        00302746
+         DFHMDF POS=(06,07),LENGTH=15,ATTRB=(ASKIP,PROT),              *00303179
+               INITIAL='ESTADO DE CAJA:',COLOR=NEUTRAL                  00303279
+                                                                        00303379
+MACT     DFHMDF POS=(06,23),LENGTH=07,PICIN='X(07)',                   *00303479
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00303567
+                                                                        00303667
+         DFHMDF POS=(09,07),LENGTH=06,ATTRB=(ASKIP,PROT),              *00304279
+               INITIAL='CAJAS:',COLOR=NEUTRAL                           00304379
+                                                                        00304467
+CJ1      DFHMDF POS=(09,19),LENGTH=03,PICIN='9(03)',                   *00304570
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00304667
+                                                                        00304767
+CJ2      DFHMDF POS=(09,29),LENGTH=03,PICIN='9(03)',                   *00304870
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00304967
+                                                                        00305067
+CJ3      DFHMDF POS=(09,39),LENGTH=03,PICIN='9(03)',                   *00305170
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00305267
+                                                                        00305367
+CJ4      DFHMDF POS=(09,49),LENGTH=03,PICIN='9(03)',                   *00305470
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00305567
+                                                                        00305667
+CJ5      DFHMDF POS=(11,19),LENGTH=03,PICIN='9(03)',                   *00305770
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00305867
+                                                                        00305967
+CJ6      DFHMDF POS=(11,29),LENGTH=03,PICIN='9(03)',                   *00306070
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00307067
+                                                                        00308067
+CJ7      DFHMDF POS=(11,39),LENGTH=03,PICIN='9(03)',                   *00309070
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00309167
+                                                                        00309267
+CJ8      DFHMDF POS=(11,49),LENGTH=03,PICIN='9(03)',                   *00309370
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00309467
+                                                                        00309567
+CJ9      DFHMDF POS=(13,19),LENGTH=03,PICIN='9(03)',                   *00309670
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00309767
+                                                                        00309867
+CJ10     DFHMDF POS=(13,29),LENGTH=03,PICIN='9(03)',                   *00309970
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00310067
+                                                                        00310167
+CJ11     DFHMDF POS=(13,39),LENGTH=03,PICIN='9(03)',                   *00310270
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00310367
+                                                                        00310467
+CJ12     DFHMDF POS=(13,49),LENGTH=03,PICIN='9(03)',                   *00310570
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00310667
+                                                                        00310767
+CJ13     DFHMDF POS=(15,19),LENGTH=03,PICIN='9(03)',                   *00310870
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00310967
+                                                                        00311067
+CJ14     DFHMDF POS=(15,29),LENGTH=03,PICIN='9(03)',                   *00311170
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00311267
+                                                                        00311367
+CJ15     DFHMDF POS=(15,39),LENGTH=03,PICIN='9(03)',                   *00311470
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00311567
+                                                                        00311667
+CJ16     DFHMDF POS=(15,49),LENGTH=03,PICIN='9(03)',                   *00311770
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00311867
+                                                                        00311967
+CJ17     DFHMDF POS=(17,19),LENGTH=03,PICIN='9(03)',                   *00312070
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00312167
+                                                                        00312267
+CJ18     DFHMDF POS=(17,29),LENGTH=03,PICIN='9(03)',                   *00312370
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00312467
+                                                                        00312567
+CJ19     DFHMDF POS=(17,39),LENGTH=03,PICIN='9(03)',                   *00312670
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00312767
+                                                                        00312867
+CJ20     DFHMDF POS=(17,49),LENGTH=03,PICIN='9(03)',                   *00312970
+               COLOR=YELLOW,ATTRB=(ASKIP,PROT,FSET)                     00313067
+                                                                        00313167
+         DFHMDF POS=(18,4),LENGTH=72,INITIAL='   ',PICOUT='X(72)',     *00314976
+               PICIN='X(72)',COLOR=RED,ATTRB=(ASKIP,PROT),             *00315067
+               HILIGHT=UNDERLINE                                        00315167
+         DFHMDF POS=(18,77),LENGTH=01,ATTRB=ASKIP                       00315367
+                                                                        00315467
+MSG      DFHMDF POS=(20,4),LENGTH=72,INITIAL='   ',PICOUT='X(72)',     *00315576
+               PICIN='X(72)',COLOR=YELLOW,ATTRB=(ASKIP,PROT)           *00315677
+                                                                        00315967
+         DFHMDF POS=(22,23),LENGTH=14,ATTRB=(ASKIP,PROT),              *00316078
+               INITIAL='PF7:ANTERIORES',COLOR=BLUE                      00316178
+                                                                        00316271
+         DFHMDF POS=(22,43),LENGTH=14,ATTRB=(ASKIP,PROT),              *00316378
+               INITIAL='PF8:SIGUIENTES',COLOR=BLUE                      00316478
+                                                                        00316571
+         DFHMDF POS=(22,63),LENGTH=11,ATTRB=(ASKIP,PROT),              *00316671
+               INITIAL='PF12:VOLVER',COLOR=BLUE                         00316778
+                                                                        00317071
+         DFHMSD TYPE=FINAL                                              00318071
+         END                                                            00320063
+
