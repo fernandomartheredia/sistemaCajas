@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cajas de Seguridad — Documentación Técnica</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-light: #3949ab;
+            --accent: #c62828;
+            --accent-light: #ef5350;
+            --bg: #f5f6fa;
+            --card: #ffffff;
+            --text: #212121;
+            --text-light: #616161;
+            --border: #e0e0e0;
+            --green: #2e7d32;
+            --blue: #1565c0;
+            --orange: #e65100;
+            --purple: #6a1b9a;
+            --teal: #00695c;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ——— HEADER ——— */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 48px 0 36px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--accent), var(--orange), var(--accent-light));
+        }
+        .header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.5px; }
+        .header p { opacity: 0.85; margin-top: 8px; font-size: 1.05rem; }
+        .header .meta {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            opacity: 0.75;
+        }
+        .header .meta span { display: flex; align-items: center; gap: 4px; }
+
+        /* ——— NAV ——— */
+        .nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+        }
+        .nav a {
+            padding: 14px 18px;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 0.88rem;
+            font-weight: 500;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .nav a:hover, .nav a.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* ——— LAYOUT ——— */
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+        section { margin-bottom: 48px; scroll-margin-top: 64px; }
+        h2 {
+            font-size: 1.55rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2 .icon { font-size: 1.3rem; }
+        h3 {
+            font-size: 1.15rem;
+            color: var(--primary-light);
+            margin: 24px 0 12px;
+        }
+
+        /* ——— CARDS ——— */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        .card.accent { border-left-color: var(--accent); }
+        .card.green  { border-left-color: var(--green); }
+        .card.orange { border-left-color: var(--orange); }
+        .card.purple { border-left-color: var(--purple); }
+        .card.teal   { border-left-color: var(--teal); }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        /* ——— GRIDS ——— */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+        /* ——— TABLES ——— */
+        .table-wrap { overflow-x: auto; margin: 16px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:nth-child(even) { background: #f8f9fc; }
+        tr:hover { background: #e8eaf6; }
+
+        /* ——— BADGES ——— */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-blue   { background: #e3f2fd; color: var(--blue); }
+        .badge-green  { background: #e8f5e9; color: var(--green); }
+        .badge-red    { background: #fce4ec; color: var(--accent); }
+        .badge-orange { background: #fff3e0; color: var(--orange); }
+        .badge-purple { background: #f3e5f5; color: var(--purple); }
+        .badge-teal   { background: #e0f2f1; color: var(--teal); }
+
+        /* ——— DIAGRAMS (SVG containers) ——— */
+        .diagram-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin: 20px 0;
+            text-align: center;
+            overflow-x: auto;
+        }
+        .diagram-container svg { max-width: 100%; height: auto; }
+        .diagram-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            font-size: 1rem;
+        }
+
+        /* ——— STATS ROW ——— */
+        .stat-row { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+        .stat-card {
+            flex: 1;
+            min-width: 140px;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .stat-card .number { font-size: 2rem; font-weight: 800; }
+        .stat-card .label { font-size: 0.82rem; color: var(--text-light); margin-top: 4px; }
+        .stat-card.c1 .number { color: var(--primary); }
+        .stat-card.c2 .number { color: var(--accent); }
+        .stat-card.c3 .number { color: var(--green); }
+        .stat-card.c4 .number { color: var(--orange); }
+        .stat-card.c5 .number { color: var(--purple); }
+        .stat-card.c6 .number { color: var(--teal); }
+
+        /* ——— CODE BLOCK ——— */
+        code, .code {
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.85rem;
+        }
+        .code-block {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            margin: 12px 0;
+        }
+        .code-block .kw { color: #cba6f7; }
+        .code-block .str { color: #a6e3a1; }
+        .code-block .num { color: #fab387; }
+        .code-block .cm { color: #6c7086; font-style: italic; }
+
+        /* ——— FLOW STEP ——— */
+        .flow-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0;
+            align-items: center;
+            margin: 20px 0;
+        }
+        .flow-step {
+            background: var(--card);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 0.88rem;
+            font-weight: 500;
+            min-width: 160px;
+            position: relative;
+        }
+        .flow-arrow {
+            font-size: 1.6rem;
+            color: var(--primary);
+            padding: 0 6px;
+            flex-shrink: 0;
+        }
+        .flow-step .step-num {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        /* ——— TIMELINE ——— */
+        .timeline { position: relative; padding-left: 32px; margin: 20px 0; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+            padding-left: 20px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .timeline-item .tl-title { font-weight: 700; color: var(--primary); }
+        .timeline-item .tl-desc { color: var(--text-light); font-size: 0.92rem; margin-top: 4px; }
+
+        /* ——— TOOLTIP ——— */
+        .tip {
+            background: #e8eaf6;
+            border-left: 4px solid var(--primary);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0;
+            font-size: 0.92rem;
+        }
+
+        /* ——— RESPONSIVE ——— */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.6rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .flow-steps { flex-direction: column; align-items: stretch; }
+            .flow-arrow { transform: rotate(90deg); text-align: center; }
+        }
+
+        /* ——— PRINT ——— */
+        @media print {
+            .nav { display: none; }
+            .header { padding: 24px 0; }
+            section { page-break-inside: avoid; }
+        }
+
+        /* ——— ACCORDION ——— */
+        details { margin: 8px 0; }
+        details summary {
+            cursor: pointer;
+            padding: 10px 16px;
+            background: #e8eaf6;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--primary);
+            list-style: none;
+        }
+        details summary::before { content: '▸ '; }
+        details[open] summary::before { content: '▾ '; }
+        details[open] summary { border-radius: 8px 8px 0 0; }
+        details .detail-body {
+            padding: 16px;
+            border: 1px solid #e8eaf6;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+
+        /* Tag cloud */
+        .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<div class="header">
+    <h1>Sistema de Cajas de Seguridad</h1>
+    <p>Banco Santander — Documentación Técnica Integral</p>
+    <div class="meta">
+        <span>Plataforma: IBM z/OS Mainframe</span>
+        <span>Lenguaje: COBOL + SQL (DB2)</span>
+        <span>UI: CICS/BMS 3270</span>
+        <span>Versión: 01 — Feb 2025</span>
+        <span>Analistas: Mario Deandreis / Juan Almeida</span>
+    </div>
+</div>
+
+<!-- ═══════════════════ NAV ═══════════════════ -->
+<div class="nav">
+    <div class="nav-inner">
+        <a href="#resumen">Resumen</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#modulos">Módulos</a>
+        <a href="#modelo-datos">Modelo de Datos</a>
+        <a href="#pantallas">Pantallas CICS</a>
+        <a href="#batch">Procesos Batch</a>
+        <a href="#flujos">Flujos de Negocio</a>
+        <a href="#integraciones">Integraciones</a>
+        <a href="#inventario">Inventario de Artefactos</a>
+        <a href="#glosario">Glosario</a>
+    </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════ 1. RESUMEN EJECUTIVO ═══════════════════ -->
+<section id="resumen">
+    <h2><span class="icon">&#128196;</span> Resumen Ejecutivo</h2>
+
+    <div class="stat-row">
+        <div class="stat-card c1"><div class="number">10</div><div class="label">Programas COBOL</div></div>
+        <div class="stat-card c2"><div class="number">5</div><div class="label">Tablas DB2</div></div>
+        <div class="stat-card c3"><div class="number">3</div><div class="label">Archivos VSAM</div></div>
+        <div class="stat-card c4"><div class="number">7</div><div class="label">Pantallas BMS</div></div>
+        <div class="stat-card c5"><div class="number">8</div><div class="label">Jobs JCL Batch</div></div>
+        <div class="stat-card c6"><div class="number">7</div><div class="label">Transacciones CICS</div></div>
+    </div>
+
+    <div class="card">
+        <p>El <strong>Sistema de Cajas de Seguridad</strong> es una aplicación mainframe (IBM z/OS) desarrollada en COBOL que gestiona el ciclo de vida completo de las cajas de seguridad del Banco Santander. Permite la administración de contratos entre clientes y cajas físicas, incluyendo altas, bajas, modificaciones, consultas, registro de visitas y liquidación de comisiones.</p>
+        <br>
+        <p>El sistema opera en dos modalidades:</p>
+        <ul style="margin:10px 0 0 24px;">
+            <li><strong>Online (CICS/BMS):</strong> Transacciones interactivas de pantalla verde 3270 para operadores de sucursal.</li>
+            <li><strong>Batch (JCL/DB2):</strong> Procesos programados para gestión masiva de novedades, listados y liquidaciones.</li>
+        </ul>
+    </div>
+
+    <div class="tip">
+        <strong>Evolución tecnológica:</strong> El sistema migró desde archivos VSAM (KSDS) hacia tablas DB2 con SQL embebido. Los archivos VSAM originales (PERSONA, RELACION, VISITAS, CAJAS, BAJREL) fueron reemplazados por las tablas <code>CSALTER</code>, <code>CSATENC</code>, <code>CSMAES</code>, <code>CSOBSERV</code> y <code>CSBAJAS</code>. Algunos módulos CICS online aún acceden a los VSAM remanentes (PERSONA, RELACION para cajas, MAECAJA) de forma directa.
+    </div>
+</section>
+
+<!-- ═══════════════════ 2. ARQUITECTURA ═══════════════════ -->
+<section id="arquitectura">
+    <h2><span class="icon">&#127959;</span> Arquitectura del Sistema</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Diagrama de Arquitectura General</div>
+        <svg viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif">
+            <!-- Background regions -->
+            <rect x="10" y="10" width="940" height="130" rx="12" fill="#e8eaf6" stroke="#7986cb" stroke-width="1.5"/>
+            <text x="30" y="35" font-size="13" font-weight="700" fill="#283593">CAPA ONLINE — CICS Region</text>
+
+            <rect x="10" y="155" width="940" height="130" rx="12" fill="#fce4ec" stroke="#ef9a9a" stroke-width="1.5"/>
+            <text x="30" y="180" font-size="13" font-weight="700" fill="#b71c1c">CAPA BATCH — JES2 / JCL</text>
+
+            <rect x="10" y="300" width="460" height="245" rx="12" fill="#e8f5e9" stroke="#81c784" stroke-width="1.5"/>
+            <text x="30" y="325" font-size="13" font-weight="700" fill="#1b5e20">ALMACENAMIENTO — DB2</text>
+
+            <rect x="490" y="300" width="460" height="245" rx="12" fill="#fff3e0" stroke="#ffb74d" stroke-width="1.5"/>
+            <text x="510" y="325" font-size="13" font-weight="700" fill="#e65100">ALMACENAMIENTO — VSAM</text>
+
+            <!-- Online programs -->
+            <rect x="40" y="50" width="120" height="40" rx="6" fill="#3949ab" stroke="#1a237e"/>
+            <text x="100" y="75" text-anchor="middle" fill="white" font-size="11" font-weight="600">PGMMEN54</text>
+            <text x="100" y="100" text-anchor="middle" fill="#3949ab" font-size="9">Menú Principal</text>
+
+            <rect x="180" y="50" width="120" height="40" rx="6" fill="#3949ab" stroke="#1a237e"/>
+            <text x="240" y="75" text-anchor="middle" fill="white" font-size="11" font-weight="600">PCSAXT54</text>
+            <text x="240" y="100" text-anchor="middle" fill="#3949ab" font-size="9">Menú ABMC</text>
+
+            <rect x="320" y="50" width="120" height="40" rx="6" fill="#3949ab" stroke="#1a237e"/>
+            <text x="380" y="75" text-anchor="middle" fill="white" font-size="11" font-weight="600">PCSAX554</text>
+            <text x="380" y="100" text-anchor="middle" fill="#3949ab" font-size="9">Alta Relación</text>
+
+            <rect x="460" y="50" width="120" height="40" rx="6" fill="#3949ab" stroke="#1a237e"/>
+            <text x="520" y="75" text-anchor="middle" fill="white" font-size="11" font-weight="600">PCSAC254</text>
+            <text x="520" y="100" text-anchor="middle" fill="#3949ab" font-size="9">Consulta Cajas</text>
+
+            <rect x="600" y="50" width="120" height="40" rx="6" fill="#3949ab" stroke="#1a237e"/>
+            <text x="660" y="75" text-anchor="middle" fill="white" font-size="11" font-weight="600">PCSACT54</text>
+            <text x="660" y="100" text-anchor="middle" fill="#3949ab" font-size="9">ABMC Cajas</text>
+
+            <rect x="740" y="50" width="120" height="40" rx="6" fill="#3949ab" stroke="#1a237e"/>
+            <text x="800" y="75" text-anchor="middle" fill="white" font-size="11" font-weight="600">PCSVIS54</text>
+            <text x="800" y="100" text-anchor="middle" fill="#3949ab" font-size="9">Consulta Visitas</text>
+
+            <rect x="460" y="105" width="120" height="28" rx="5" fill="#5c6bc0" stroke="#3949ab"/>
+            <text x="520" y="123" text-anchor="middle" fill="white" font-size="10">PCSAX754</text>
+            <text x="520" y="138" text-anchor="middle" fill="#3949ab" font-size="8">Modif. Cuenta</text>
+
+            <!-- Batch programs -->
+            <rect x="40" y="195" width="130" height="40" rx="6" fill="#c62828" stroke="#b71c1c"/>
+            <text x="105" y="220" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSABMDB2</text>
+            <text x="105" y="245" text-anchor="middle" fill="#c62828" font-size="9">Gestión Contratos</text>
+
+            <rect x="190" y="195" width="130" height="40" rx="6" fill="#c62828" stroke="#b71c1c"/>
+            <text x="255" y="220" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSVISDB2</text>
+            <text x="255" y="245" text-anchor="middle" fill="#c62828" font-size="9">Altas Visitas</text>
+
+            <rect x="340" y="195" width="130" height="40" rx="6" fill="#c62828" stroke="#b71c1c"/>
+            <text x="405" y="220" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSRELDOC</text>
+            <text x="405" y="245" text-anchor="middle" fill="#c62828" font-size="9">Listado por Doc</text>
+
+            <rect x="490" y="195" width="130" height="40" rx="6" fill="#c62828" stroke="#b71c1c"/>
+            <text x="555" y="220" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSLISCOS</text>
+            <text x="555" y="245" text-anchor="middle" fill="#c62828" font-size="9">Listado Comisiones</text>
+
+            <rect x="640" y="195" width="130" height="40" rx="6" fill="#c62828" stroke="#b71c1c"/>
+            <text x="705" y="220" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSLIQDB2</text>
+            <text x="705" y="245" text-anchor="middle" fill="#c62828" font-size="9">Liquidador</text>
+
+            <!-- DB2 Tables -->
+            <rect x="30" y="345" width="125" height="50" rx="8" fill="#2e7d32" stroke="#1b5e20"/>
+            <text x="92" y="367" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSALTER</text>
+            <text x="92" y="383" text-anchor="middle" fill="#c8e6c9" font-size="9">Relaciones</text>
+
+            <rect x="170" y="345" width="125" height="50" rx="8" fill="#2e7d32" stroke="#1b5e20"/>
+            <text x="232" y="367" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSMAES</text>
+            <text x="232" y="383" text-anchor="middle" fill="#c8e6c9" font-size="9">Maestro Cajas</text>
+
+            <rect x="30" y="410" width="125" height="50" rx="8" fill="#2e7d32" stroke="#1b5e20"/>
+            <text x="92" y="432" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSOBSERV</text>
+            <text x="92" y="448" text-anchor="middle" fill="#c8e6c9" font-size="9">Tipos de Caja</text>
+
+            <rect x="170" y="410" width="125" height="50" rx="8" fill="#2e7d32" stroke="#1b5e20"/>
+            <text x="232" y="432" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSBAJAS</text>
+            <text x="232" y="448" text-anchor="middle" fill="#c8e6c9" font-size="9">Hist. Bajas</text>
+
+            <rect x="310" y="345" width="140" height="50" rx="8" fill="#2e7d32" stroke="#1b5e20"/>
+            <text x="380" y="367" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSATENC</text>
+            <text x="380" y="383" text-anchor="middle" fill="#c8e6c9" font-size="9">Atención/Visitas</text>
+
+            <!-- VSAM Files -->
+            <rect x="510" y="345" width="130" height="50" rx="8" fill="#e65100" stroke="#bf360c"/>
+            <text x="575" y="367" text-anchor="middle" fill="white" font-size="11" font-weight="600">PERSONA</text>
+            <text x="575" y="383" text-anchor="middle" fill="#ffe0b2" font-size="9">Personas KSDS</text>
+
+            <rect x="660" y="345" width="130" height="50" rx="8" fill="#e65100" stroke="#bf360c"/>
+            <text x="725" y="367" text-anchor="middle" fill="white" font-size="11" font-weight="600">RELACCS</text>
+            <text x="725" y="383" text-anchor="middle" fill="#ffe0b2" font-size="9">Relación KSDS</text>
+
+            <rect x="810" y="345" width="120" height="50" rx="8" fill="#e65100" stroke="#bf360c"/>
+            <text x="870" y="367" text-anchor="middle" fill="white" font-size="11" font-weight="600">MAECAJA</text>
+            <text x="870" y="383" text-anchor="middle" fill="#ffe0b2" font-size="9">Maestro Cajas</text>
+
+            <rect x="510" y="410" width="130" height="50" rx="8" fill="#e65100" stroke="#bf360c"/>
+            <text x="575" y="432" text-anchor="middle" fill="white" font-size="11" font-weight="600">VISITAS</text>
+            <text x="575" y="448" text-anchor="middle" fill="#ffe0b2" font-size="9">Visitas KSDS</text>
+
+            <rect x="660" y="410" width="130" height="50" rx="8" fill="#e65100" stroke="#bf360c"/>
+            <text x="725" y="432" text-anchor="middle" fill="white" font-size="11" font-weight="600">NOVEDAD</text>
+            <text x="725" y="448" text-anchor="middle" fill="#ffe0b2" font-size="9">Novedades QSAM</text>
+
+            <!-- Arrows Online → Data -->
+            <line x1="100" y1="108" x2="92" y2="345" stroke="#3949ab" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)"/>
+            <line x1="380" y1="108" x2="575" y2="345" stroke="#3949ab" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)"/>
+            <line x1="520" y1="108" x2="870" y2="345" stroke="#3949ab" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)"/>
+            <line x1="800" y1="90" x2="575" y2="410" stroke="#3949ab" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowBlue)"/>
+
+            <!-- Arrows Batch → Data -->
+            <line x1="105" y1="240" x2="92" y2="345" stroke="#c62828" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowRed)"/>
+            <line x1="255" y1="240" x2="380" y2="345" stroke="#c62828" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowRed)"/>
+            <line x1="405" y1="240" x2="92" y2="345" stroke="#c62828" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowRed)"/>
+            <line x1="555" y1="240" x2="232" y2="345" stroke="#c62828" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowRed)"/>
+            <line x1="705" y1="240" x2="232" y2="345" stroke="#c62828" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrowRed)"/>
+
+            <!-- Arrow markers -->
+            <defs>
+                <marker id="arrowBlue" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3949ab"/></marker>
+                <marker id="arrowRed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c62828"/></marker>
+            </defs>
+
+            <!-- Legend -->
+            <rect x="30" y="490" width="410" height="50" rx="8" fill="white" stroke="#ccc"/>
+            <rect x="50" y="505" width="20" height="12" rx="3" fill="#3949ab"/>
+            <text x="78" y="515" font-size="10" fill="#333">Programa CICS (Online)</text>
+            <rect x="200" y="505" width="20" height="12" rx="3" fill="#c62828"/>
+            <text x="228" y="515" font-size="10" fill="#333">Programa Batch</text>
+            <rect x="320" y="505" width="20" height="12" rx="3" fill="#2e7d32"/>
+            <text x="348" y="515" font-size="10" fill="#333">Tabla DB2</text>
+            <rect x="50" y="523" width="20" height="12" rx="3" fill="#e65100"/>
+            <text x="78" y="533" font-size="10" fill="#333">Archivo VSAM/QSAM</text>
+        </svg>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Componentes Online (CICS)</div>
+            <p>Programas transaccionales que operan sobre terminales 3270 con mapas BMS. Manejan ABMC de relaciones cliente-caja, consulta de cajas, registro de visitas y modificaciones de contratos. Acceden tanto a archivos VSAM como a tablas DB2.</p>
+        </div>
+        <div class="card accent">
+            <div class="card-title">Componentes Batch (JCL)</div>
+            <p>Jobs programados que procesan archivos de novedades (QSAM), ejecutan ABM masivos sobre DB2, generan listados impresos y realizan la liquidación de comisiones. Se ejecutan mediante el subsistema DB2 <code>DB9G</code> usando <code>IKJEFT01</code>.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ 3. MÓDULOS ═══════════════════ -->
+<section id="modulos">
+    <h2><span class="icon">&#128230;</span> Módulos del Sistema</h2>
+
+    <h3>Módulos Online (CICS)</h3>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">PGMMEN54 — Menú Principal <span class="badge badge-blue">T254</span></div>
+            <p>Punto de entrada del sistema. Presenta las tres opciones principales:</p>
+            <ul style="margin:8px 0 0 20px; font-size:0.92rem;">
+                <li><strong>PF1:</strong> ABMC Relación Cliente/Caja</li>
+                <li><strong>PF5:</strong> ABMC Cajas de Seguridad</li>
+                <li><strong>PF7:</strong> Visitas a Cajas de Seguridad</li>
+            </ul>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">Mapa: MAP0254 | Copybook: MAP0254.cpy</p>
+        </div>
+        <div class="card">
+            <div class="card-title">PCSAXT54 — Menú ABMC Relación <span class="badge badge-green">S154</span></div>
+            <p>Submenú que despliega las operaciones sobre relaciones cliente-caja:</p>
+            <ul style="margin:8px 0 0 20px; font-size:0.92rem;">
+                <li><strong>PF1:</strong> Alta relación cliente/caja</li>
+                <li><strong>PF3:</strong> Baja relación cliente/caja</li>
+                <li><strong>PF7:</strong> Modificación cuenta</li>
+                <li><strong>PF9:</strong> Modificación autorizado</li>
+                <li><strong>PF11:</strong> Modificación comisión</li>
+            </ul>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">Mapa: MCAXT54 | Copybook: MCAXT54.cpy</p>
+        </div>
+        <div class="card green">
+            <div class="card-title">PCSAX554 — Alta Relación Cliente/Caja <span class="badge badge-green">S554</span></div>
+            <p>Programa principal de alta. Flujo en 4 pasos (pantallas) controlado por <code>WS-PASO-PANTALLA</code>:</p>
+            <ol style="margin:8px 0 0 20px; font-size:0.92rem;">
+                <li>Ingreso tipo/nro documento del titular</li>
+                <li>Validación persona (VSAM PERSONA) y selección de caja libre</li>
+                <li>Carga de datos del contrato (cuenta, autorizado, comisión, fecha)</li>
+                <li>Confirmación y grabación en VSAM RELACCS</li>
+            </ol>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">Accede: PERSONA, MAECAJA, RELACCS | 1233 líneas COBOL</p>
+        </div>
+        <div class="card orange">
+            <div class="card-title">PCSAC254 — Consulta de Cajas <span class="badge badge-orange">A254</span></div>
+            <p>Consulta el maestro de cajas (VSAM MAECAJA) y presenta listado paginado de cajas por tipo y estado (libre/ocupada). Muestra hasta 20 cajas por página con navegación por PF7/PF8.</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">Mapa: MCSA254 | Accede: MAECAJA</p>
+        </div>
+        <div class="card purple">
+            <div class="card-title">PCSACT54 — ABMC Cajas de Seguridad</div>
+            <p>Administración del maestro de cajas: alta, baja, modificación y consulta de cajas físicas. Gestiona estado (activa/inactiva), tipo de caja y llave asignada.</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">Mapa: MCACT54</p>
+        </div>
+        <div class="card teal">
+            <div class="card-title">PCSVIS54 — Consulta de Visitas <span class="badge badge-teal">S454</span></div>
+            <p>Permite consultar las visitas registradas a las cajas de seguridad. Admite búsqueda por tipo/nro de documento y nro de caja. Muestra fecha, hora de entrada, hora de salida y titularidad.</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">Mapa: MCVIS54 | Accede: DB2 CSATENC + VSAM | 1323 líneas</p>
+        </div>
+        <div class="card">
+            <div class="card-title">PCSAX754 — Modificación de Cuenta <span class="badge badge-blue">S754</span></div>
+            <p>Modificación del número de cuenta asociado a un contrato existente. Opera en 2 pasos: visualización de datos actuales y confirmación del cambio.</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">Mapa: MCSA954 (MCSB954) | Accede: RELACCS VSAM</p>
+        </div>
+    </div>
+
+    <h3>Módulos Batch</h3>
+    <div class="grid-2">
+        <div class="card accent">
+            <div class="card-title">CSABMDB2 — Gestión Masiva de Contratos</div>
+            <p>Lee archivo de novedades (QSAM DDNOV) y aplica operaciones de alta (A), baja (B), modificación (M) y consulta (C) sobre las tablas DB2 <code>CSALTER</code> y <code>CSBAJAS</code>. Valida contra <code>CSMAES</code>. Genera listado de resultados (OK/NOK).</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">JCL asociado: Ejecuta con Plan DB2 sobre DB9G</p>
+        </div>
+        <div class="card accent">
+            <div class="card-title">CSVISDB2 — Alta Masiva de Visitas</div>
+            <p>Procesa novedades de visitas y las registra en la tabla <code>CSATENC</code> (atención/visitas). Valida existencia de relación vigente en <code>CSALTER</code>. Genera listado de procesamiento.</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">JCL: JCLVIBOX / JCLVICUS</p>
+        </div>
+        <div class="card accent">
+            <div class="card-title">CSRELDOC — Listado Relaciones por Documento</div>
+            <p>Genera reporte impreso de todas las relaciones cliente-caja ordenadas por tipo y número de documento. Lee la tabla <code>CSALTER</code> con cursor DB2.</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">JCL: JCLDBDOC → Salida: ALU0054.RELAC.DB2.BYDOC</p>
+        </div>
+        <div class="card accent">
+            <div class="card-title">CSLISCOS — Listado Cajas y Comisiones</div>
+            <p>Genera reporte de cajas de seguridad y sus comisiones asociadas, ordenado por número de caja. Accede a tablas <code>CSMAES</code> y <code>CSOBSERV</code>.</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">JCL: JCLDBCOS → Salida: ALU0054.CSMAES.DB2.BYCOM</p>
+        </div>
+        <div class="card accent">
+            <div class="card-title">CSLIQDB2 — Liquidador de Comisiones</div>
+            <p>Proceso de liquidación de comisiones por uso de cajas de seguridad. Calcula comisiones netas aplicando bonificaciones, genera archivo de liquidación y reporte de comisiones a debitar.</p>
+            <p style="margin-top:8px; font-size:0.85rem; color:var(--text-light);">JCL: Genera DDLIQUI + DDIMPRE</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ 4. MODELO DE DATOS ═══════════════════ -->
+<section id="modelo-datos">
+    <h2><span class="icon">&#128451;</span> Modelo de Datos</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Diagrama Entidad-Relación (ER)</div>
+        <svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif">
+            <!-- PERSONA / CLIENTE -->
+            <rect x="30" y="40" width="220" height="180" rx="10" fill="white" stroke="#e65100" stroke-width="2"/>
+            <rect x="30" y="40" width="220" height="34" rx="10" fill="#e65100"/>
+            <rect x="30" y="62" width="220" height="12" fill="#e65100"/>
+            <text x="140" y="62" text-anchor="middle" fill="white" font-size="13" font-weight="700">PERSONA (VSAM KSDS)</text>
+            <text x="45" y="92" font-size="10.5" fill="#333"><tspan font-weight="700">PK</tspan> TIP_DOC (X2) + NRO_DOC (9·11)</text>
+            <text x="45" y="109" font-size="10.5" fill="#333">CLI_NRO (9·3)</text>
+            <text x="45" y="126" font-size="10.5" fill="#333">NOMAPE (X30)</text>
+            <text x="45" y="143" font-size="10.5" fill="#333">FECNAC (9·8)</text>
+            <text x="45" y="160" font-size="10.5" fill="#333">DIRECCION, LOCALIDAD</text>
+            <text x="45" y="177" font-size="10.5" fill="#333">EMAIL, TELEFONO, SEXO</text>
+            <text x="45" y="194" font-size="10.5" fill="#666">Largo: 160 bytes — Key(1,13)</text>
+
+            <!-- CSALTER (Relaciones DB2) -->
+            <rect x="330" y="20" width="240" height="210" rx="10" fill="white" stroke="#2e7d32" stroke-width="2"/>
+            <rect x="330" y="20" width="240" height="34" rx="10" fill="#2e7d32"/>
+            <rect x="330" y="42" width="240" height="12" fill="#2e7d32"/>
+            <text x="450" y="42" text-anchor="middle" fill="white" font-size="13" font-weight="700">CSALTER (DB2)</text>
+            <text x="345" y="72" font-size="10.5" fill="#333"><tspan font-weight="700">PK</tspan> TIP_DOC (X2) + NRO_DOC (11,0)</text>
+            <text x="345" y="89" font-size="10.5" fill="#333"><tspan font-weight="700">PK</tspan> NRO_CAJA (3,0)</text>
+            <text x="345" y="106" font-size="10.5" fill="#333">TIP_CUENTA (1,0)</text>
+            <text x="345" y="123" font-size="10.5" fill="#333">NRO_CUENTA (5,0)</text>
+            <text x="345" y="140" font-size="10.5" fill="#333"><tspan font-weight="700">FK</tspan> TIP_DOC_AUT + NRO_DOC_AUT</text>
+            <text x="345" y="157" font-size="10.5" fill="#333">POR_BONIF_COMI (3,0)</text>
+            <text x="345" y="174" font-size="10.5" fill="#333">FEC_ALTA (DATE)</text>
+            <text x="345" y="194" font-size="10.5" fill="#666">9 columnas — Relaciones activas</text>
+
+            <!-- CSMAES (Maestro Cajas DB2) -->
+            <rect x="650" y="40" width="220" height="140" rx="10" fill="white" stroke="#2e7d32" stroke-width="2"/>
+            <rect x="650" y="40" width="220" height="34" rx="10" fill="#2e7d32"/>
+            <rect x="650" y="62" width="220" height="12" fill="#2e7d32"/>
+            <text x="760" y="62" text-anchor="middle" fill="white" font-size="13" font-weight="700">CSMAES (DB2)</text>
+            <text x="665" y="92" font-size="10.5" fill="#333"><tspan font-weight="700">PK</tspan> NRO_CAJA (3,0)</text>
+            <text x="665" y="109" font-size="10.5" fill="#333"><tspan font-weight="700">FK</tspan> TIP_CAJA (X3)</text>
+            <text x="665" y="126" font-size="10.5" fill="#333">MARCA_ACTIVA (X1) [S/N]</text>
+            <text x="665" y="143" font-size="10.5" fill="#333">ID_LLAVE (X5)</text>
+            <text x="665" y="160" font-size="10.5" fill="#666">4 columnas — Maestro de cajas</text>
+
+            <!-- CSOBSERV (Tipos Caja DB2) -->
+            <rect x="650" y="210" width="220" height="170" rx="10" fill="white" stroke="#2e7d32" stroke-width="2"/>
+            <rect x="650" y="210" width="220" height="34" rx="10" fill="#2e7d32"/>
+            <rect x="650" y="232" width="220" height="12" fill="#2e7d32"/>
+            <text x="760" y="232" text-anchor="middle" fill="white" font-size="13" font-weight="700">CSOBSERV (DB2)</text>
+            <text x="665" y="262" font-size="10.5" fill="#333"><tspan font-weight="700">PK</tspan> TIP_CAJA (X3) [SMA/MED/LAR/HIP]</text>
+            <text x="665" y="279" font-size="10.5" fill="#333">ANCHO, ALTO, PROFU (2,0)</text>
+            <text x="665" y="296" font-size="10.5" fill="#333">COMI (11,2) — Comisión</text>
+            <text x="665" y="313" font-size="10.5" fill="#333">SEGURO (11,2)</text>
+            <text x="665" y="330" font-size="10.5" fill="#333">COSTO_LLAVE (11,2)</text>
+            <text x="665" y="347" font-size="10.5" fill="#333">UBICACION_I / UBICACION_F (3,0)</text>
+            <text x="665" y="364" font-size="10.5" fill="#666">9 columnas — Catálogo de tipos</text>
+
+            <!-- CSBAJAS -->
+            <rect x="330" y="260" width="240" height="195" rx="10" fill="white" stroke="#2e7d32" stroke-width="2"/>
+            <rect x="330" y="260" width="240" height="34" rx="10" fill="#2e7d32"/>
+            <rect x="330" y="282" width="240" height="12" fill="#2e7d32"/>
+            <text x="450" y="282" text-anchor="middle" fill="white" font-size="13" font-weight="700">CSBAJAS (DB2)</text>
+            <text x="345" y="312" font-size="10.5" fill="#333"><tspan font-weight="700">PK</tspan> TIP_DOC + NRO_DOC + NRO_CAJA</text>
+            <text x="345" y="329" font-size="10.5" fill="#333">FECHA_BAJA (DATE)</text>
+            <text x="345" y="346" font-size="10.5" fill="#333">TIPO (X3) — tipo operación</text>
+            <text x="345" y="363" font-size="10.5" fill="#333">TIP_CTA, NRO_CTA</text>
+            <text x="345" y="380" font-size="10.5" fill="#333">TIP_DOC_AUT, NRO_DOC_AUT</text>
+            <text x="345" y="397" font-size="10.5" fill="#333">PORC_BONIF_COMI</text>
+            <text x="345" y="414" font-size="10.5" fill="#333">FECHA_ALTA, FECHA_LOG (TS)</text>
+            <text x="345" y="434" font-size="10.5" fill="#666">12 columnas — Histórico de bajas</text>
+
+            <!-- CSATENC -->
+            <rect x="30" y="260" width="220" height="170" rx="10" fill="white" stroke="#2e7d32" stroke-width="2"/>
+            <rect x="30" y="260" width="220" height="34" rx="10" fill="#2e7d32"/>
+            <rect x="30" y="282" width="220" height="12" fill="#2e7d32"/>
+            <text x="140" y="282" text-anchor="middle" fill="white" font-size="13" font-weight="700">CSATENC (DB2)</text>
+            <text x="45" y="312" font-size="10.5" fill="#333"><tspan font-weight="700">PK</tspan> NRO_CAJA + FECHA_INGRESO</text>
+            <text x="45" y="329" font-size="10.5" fill="#333"><tspan font-weight="700">PK</tspan> HORA_INGRESO</text>
+            <text x="45" y="346" font-size="10.5" fill="#333">TIP_DOC (X2) + NRO_DOC (11,0)</text>
+            <text x="45" y="363" font-size="10.5" fill="#333">TIP_TITULARIDAD (X1) [T/A]</text>
+            <text x="45" y="380" font-size="10.5" fill="#333">HORA_SALIDA (TIME)</text>
+            <text x="45" y="400" font-size="10.5" fill="#666">7 columnas — Registro de visitas</text>
+
+            <!-- Relationship lines -->
+            <line x1="250" y1="130" x2="330" y2="90" stroke="#333" stroke-width="2"/>
+            <text x="280" y="100" font-size="9" fill="#333" font-weight="600">1:N</text>
+
+            <line x1="570" y1="90" x2="650" y2="90" stroke="#333" stroke-width="2"/>
+            <text x="600" y="82" font-size="9" fill="#333" font-weight="600">N:1</text>
+
+            <line x1="760" y1="180" x2="760" y2="210" stroke="#333" stroke-width="2"/>
+            <text x="775" y="198" font-size="9" fill="#333" font-weight="600">1:N</text>
+
+            <line x1="450" y1="230" x2="450" y2="260" stroke="#333" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="465" y="250" font-size="9" fill="#333" font-weight="600">Hist.</text>
+
+            <line x1="250" y1="340" x2="330" y2="340" stroke="#333" stroke-width="2"/>
+            <text x="280" y="332" font-size="9" fill="#333" font-weight="600">N:1</text>
+        </svg>
+    </div>
+
+    <h3>Detalle de Tablas DB2</h3>
+
+    <details>
+        <summary>CSALTER — Relaciones Activas Cliente/Caja</summary>
+        <div class="detail-body">
+            <div class="table-wrap">
+            <table>
+                <tr><th>Columna</th><th>Tipo DB2</th><th>COBOL PIC</th><th>Descripción</th></tr>
+                <tr><td><strong>CS_TIP_DOC</strong></td><td>CHAR(2)</td><td>X(2)</td><td>Tipo documento titular (DU/PA/PE)</td></tr>
+                <tr><td><strong>CS_NRO_DOC</strong></td><td>DECIMAL(11,0)</td><td>S9(11)V COMP-3</td><td>Número documento titular</td></tr>
+                <tr><td><strong>CS_NRO_CAJA</strong></td><td>DECIMAL(3,0)</td><td>S9(3)V COMP-3</td><td>Número de caja asignada</td></tr>
+                <tr><td>CS_TIP_CUENTA</td><td>DECIMAL(1,0)</td><td>S9(1)V COMP-3</td><td>Tipo de cuenta bancaria</td></tr>
+                <tr><td>CS_NRO_CUENTA</td><td>DECIMAL(5,0)</td><td>S9(5)V COMP-3</td><td>Número de cuenta</td></tr>
+                <tr><td>CS_TIP_DOC_AUT</td><td>CHAR(2)</td><td>X(2)</td><td>Tipo doc. persona autorizada</td></tr>
+                <tr><td>CS_NRO_DOC_AUT</td><td>DECIMAL(11,0)</td><td>S9(11)V COMP-3</td><td>Nro doc. persona autorizada</td></tr>
+                <tr><td>CS_POR_BONIF_COMI</td><td>DECIMAL(3,0)</td><td>S9(3)V COMP-3</td><td>% bonificación comisión (0-100)</td></tr>
+                <tr><td>CS_FEC_ALTA</td><td>DATE</td><td>X(10)</td><td>Fecha de alta del contrato</td></tr>
+            </table>
+            </div>
+        </div>
+    </details>
+
+    <details>
+        <summary>CSMAES — Maestro de Cajas de Seguridad</summary>
+        <div class="detail-body">
+            <div class="table-wrap">
+            <table>
+                <tr><th>Columna</th><th>Tipo DB2</th><th>COBOL PIC</th><th>Descripción</th></tr>
+                <tr><td><strong>CS_NRO_CAJA</strong></td><td>DECIMAL(3,0)</td><td>S9(3)V COMP-3</td><td>Número único de caja (001-999)</td></tr>
+                <tr><td>CS_TIP_CAJA</td><td>CHAR(3)</td><td>X(3)</td><td>Tipo: SMA, MED, LAR, HIP</td></tr>
+                <tr><td>CS_MARCA_ACTIVA</td><td>CHAR(1)</td><td>X(1)</td><td>Estado: S=Activa, N=Inactiva</td></tr>
+                <tr><td>CS_ID_LLAVE</td><td>CHAR(5)</td><td>X(5)</td><td>Identificador de llave física</td></tr>
+            </table>
+            </div>
+        </div>
+    </details>
+
+    <details>
+        <summary>CSOBSERV — Catálogo Tipos de Caja</summary>
+        <div class="detail-body">
+            <div class="table-wrap">
+            <table>
+                <tr><th>Columna</th><th>Tipo DB2</th><th>COBOL PIC</th><th>Descripción</th></tr>
+                <tr><td><strong>CS_TIP_CAJA</strong></td><td>CHAR(3)</td><td>X(3)</td><td>Código tipo (SMA/MED/LAR/HIP)</td></tr>
+                <tr><td>CS_ANCHO</td><td>DECIMAL(2,0)</td><td>S9(2)V COMP-3</td><td>Ancho en cm</td></tr>
+                <tr><td>CS_ALTO</td><td>DECIMAL(2,0)</td><td>S9(2)V COMP-3</td><td>Alto en cm</td></tr>
+                <tr><td>CS_PROFU</td><td>DECIMAL(2,0)</td><td>S9(2)V COMP-3</td><td>Profundidad en cm</td></tr>
+                <tr><td>CS_COMI</td><td>DECIMAL(11,2)</td><td>S9(9)V9(2) COMP-3</td><td>Comisión base</td></tr>
+                <tr><td>CS_SEGURO</td><td>DECIMAL(11,2)</td><td>S9(9)V9(2) COMP-3</td><td>Costo del seguro</td></tr>
+                <tr><td>CS_COSTO_LLAVE</td><td>DECIMAL(11,2)</td><td>S9(9)V9(2) COMP-3</td><td>Costo reposición llave</td></tr>
+                <tr><td>CS_UBICACION_I</td><td>DECIMAL(3,0)</td><td>S9(3)V COMP-3</td><td>Ubicación inicial (rango)</td></tr>
+                <tr><td>CS_UBICACION_F</td><td>DECIMAL(3,0)</td><td>S9(3)V COMP-3</td><td>Ubicación final (rango)</td></tr>
+            </table>
+            </div>
+        </div>
+    </details>
+
+    <details>
+        <summary>CSBAJAS — Histórico de Bajas</summary>
+        <div class="detail-body">
+            <div class="table-wrap">
+            <table>
+                <tr><th>Columna</th><th>Tipo DB2</th><th>Descripción</th></tr>
+                <tr><td><strong>CS_TIP_DOC</strong></td><td>CHAR(3)</td><td>Tipo documento</td></tr>
+                <tr><td><strong>CS_NRO_DOC</strong></td><td>DECIMAL(11,0)</td><td>Número documento</td></tr>
+                <tr><td><strong>CS_NRO_CAJA</strong></td><td>DECIMAL(3,0)</td><td>Número de caja</td></tr>
+                <tr><td>CS_FECHA_BAJA</td><td>DATE</td><td>Fecha de la baja</td></tr>
+                <tr><td>CS_TIPO</td><td>CHAR(3)</td><td>Tipo de operación de baja</td></tr>
+                <tr><td>CS_TIP_CTA / CS_NRO_CTA</td><td>DEC(1,0)/DEC(5,0)</td><td>Cuenta asociada al momento de baja</td></tr>
+                <tr><td>CS_TIP_DOC_AUT / CS_NRO_DOC_AUT</td><td>CHAR(2)/DEC(11,0)</td><td>Autorizado al momento de baja</td></tr>
+                <tr><td>CS_PORC_BONIF_COMI</td><td>DECIMAL(3,0)</td><td>% bonificación vigente</td></tr>
+                <tr><td>FECHA_ALTA</td><td>DATE</td><td>Fecha alta original</td></tr>
+                <tr><td>FECHA_LOG</td><td>TIMESTAMP</td><td>Timestamp de auditoría</td></tr>
+            </table>
+            </div>
+        </div>
+    </details>
+
+    <details>
+        <summary>CSATENC — Registro de Atención/Visitas</summary>
+        <div class="detail-body">
+            <div class="table-wrap">
+            <table>
+                <tr><th>Columna</th><th>Tipo DB2</th><th>Descripción</th></tr>
+                <tr><td><strong>CS_NRO_CAJA</strong></td><td>DECIMAL(3,0)</td><td>Número de caja visitada</td></tr>
+                <tr><td><strong>CS_FECHA_INGRESO</strong></td><td>DATE</td><td>Fecha de la visita</td></tr>
+                <tr><td><strong>CS_HORA_INGRESO</strong></td><td>TIME</td><td>Hora de ingreso</td></tr>
+                <tr><td>CS_TIP_DOC</td><td>CHAR(2)</td><td>Tipo documento visitante</td></tr>
+                <tr><td>CS_NRO_DOC</td><td>DECIMAL(11,0)</td><td>Nro documento visitante</td></tr>
+                <tr><td>CS_TIP_TITULARIDAD</td><td>CHAR(1)</td><td>T=Titular, A=Autorizado</td></tr>
+                <tr><td>CS_HORA_SALIDA</td><td>TIME</td><td>Hora de salida</td></tr>
+            </table>
+            </div>
+        </div>
+    </details>
+
+    <h3>Archivos VSAM</h3>
+    <div class="grid-3">
+        <div class="card orange">
+            <div class="card-title">PERSONA <span class="badge badge-orange">KSDS</span></div>
+            <p><strong>Key:</strong> TIP_DOC(2) + NRO_DOC(11) → 13 bytes</p>
+            <p><strong>Largo:</strong> 160 bytes</p>
+            <p>Maestro de personas/clientes del banco.</p>
+        </div>
+        <div class="card orange">
+            <div class="card-title">RELACCS <span class="badge badge-orange">KSDS</span></div>
+            <p><strong>Key:</strong> TIP_DOC(2) + NRO_DOC(11) + NRO_CAJA(3) → 16 bytes</p>
+            <p><strong>Largo:</strong> 80 bytes</p>
+            <p>Relaciones cliente-caja (online CICS).</p>
+        </div>
+        <div class="card orange">
+            <div class="card-title">MAECAJA <span class="badge badge-orange">KSDS</span></div>
+            <p><strong>Key:</strong> NRO_CAJA(3) → 3 bytes</p>
+            <p><strong>Largo:</strong> 80 bytes</p>
+            <p>Maestro de cajas (online CICS).</p>
+        </div>
+    </div>
+
+    <h3>Tipos de Documento Válidos</h3>
+    <div class="tag-cloud">
+        <span class="badge badge-blue" style="font-size:0.85rem; padding:6px 14px;">DU — Documento Único</span>
+        <span class="badge badge-green" style="font-size:0.85rem; padding:6px 14px;">PA — Pasaporte</span>
+        <span class="badge badge-purple" style="font-size:0.85rem; padding:6px 14px;">PE — Permiso de Estadía</span>
+    </div>
+
+    <h3>Tipos de Caja</h3>
+    <div class="tag-cloud">
+        <span class="badge badge-blue" style="font-size:0.85rem; padding:6px 14px;">SMA — Small (Pequeña)</span>
+        <span class="badge badge-green" style="font-size:0.85rem; padding:6px 14px;">MED — Medium (Mediana)</span>
+        <span class="badge badge-orange" style="font-size:0.85rem; padding:6px 14px;">LAR — Large (Grande)</span>
+        <span class="badge badge-red" style="font-size:0.85rem; padding:6px 14px;">HIP — Hiper (Extra grande)</span>
+    </div>
+</section>
+
+<!-- ═══════════════════ 5. PANTALLAS CICS ═══════════════════ -->
+<section id="pantallas">
+    <h2><span class="icon">&#128421;</span> Pantallas CICS (BMS 3270)</h2>
+
+    <p style="margin-bottom:20px;">Las interfaces de usuario se construyen con mapas BMS renderizados en terminales IBM 3270 (24 filas × 80 columnas). A continuación se representan esquemáticamente las pantallas principales.</p>
+
+    <div class="diagram-container">
+        <div class="diagram-title">MAP0254 — Menú Principal (PGMMEN54 / T254)</div>
+        <div style="background:#000; color:#33ff33; font-family:'Courier New',monospace; font-size:13px; padding:16px; border-radius:8px; text-align:left; line-height:1.5; overflow-x:auto; white-space:pre;">
+MAP0254  SISTEMA DE CAJAS DE SEGURIDAD  PGMMEN54
+T254                MENU PRINCIPAL       99-99-9999
+                                         99:99:99:99
+
+
+
+            SELECCIONE UNA OPCION:
+
+               PF1 ABMC RELACION CLIENTE/CAJA
+
+               PF5 ABMC CAJAS DE SEGURIDAD
+
+               PF7 VISITAS A CAJAS DE SEGURIDAD
+
+
+
+
+                                                           PF12:SALIR
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">MCAXT54 — Menú ABMC Relación (PCSAXT54 / S154)</div>
+        <div style="background:#000; color:#33ff33; font-family:'Courier New',monospace; font-size:13px; padding:16px; border-radius:8px; text-align:left; line-height:1.5; overflow-x:auto; white-space:pre;">
+MCAXT54  SISTEMA DE CAJAS DE SEGURIDAD              PCSAXT54
+S154   MENU ABMC RELACION CLIENTE/CAJA               99-99-9999
+                                                      99:99:99:99
+
+
+              SELECCIONE UNA OPCION:
+
+
+              PF1 ALTA RELACION CLIENTE/CAJA
+
+              PF3 BAJA RELACION CLIENTE/CAJA
+
+              PF5 TECLA ANULADA/INVALIDA
+
+              PF7 MODIFICACION CUENTA RELACION CLIENTE/CAJA
+
+              PF9 MODIFICACION AUTOR. RELACION CLIENTE/CAJA
+
+              PF11 MODIFICACION COMIS. RELACION CLIENTE/CAJA
+
+ [mensaje]                                           PF12:VOLVER
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">MCSA654 — Baja de Contratos (PCSAX654 / T654)</div>
+        <div style="background:#000; color:#33ff33; font-family:'Courier New',monospace; font-size:13px; padding:16px; border-radius:8px; text-align:left; line-height:1.5; overflow-x:auto; white-space:pre;">
+MCSA654  SISTEMA DE CAJAS DE SEGURIDAD              PCSAX654
+T654     BAJA DE CONTRATOS CAJA DE SEGURIDAD         99-99-9999
+                                                      99:99:99:99
+
+            INGRESO DE INFORMACION:
+
+            TIPO DOC.TITULAR: [__]
+            NRO. DOC.TITULAR: [___________]
+            NRO DE CAJA.....: [___]
+
+
+            DATOS DEL CONTRATO:
+
+            NRO DE CUENTA...: [_____]
+            TIPO DOC. AUTOR.: [__]
+            NRO. DOC. AUT...: [___________]
+            PORC. COMISION..: [___]
+            FECHA DE ALTA...: [__]/[__]/[____]
+
+ [mensaje]                                           PF12:VOLVER
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">MCSA954 — Modificación de Autorizado (S254)</div>
+        <div style="background:#000; color:#33ff33; font-family:'Courier New',monospace; font-size:13px; padding:16px; border-radius:8px; text-align:left; line-height:1.5; overflow-x:auto; white-space:pre;">
+MCSA954  SISTEMA DE CAJAS DE SEGURIDAD              PCSAUT54
+S254   MODIF. DE AUTORIZADOR DE CONTRATOS DE CAJAS   99-99-9999
+                                                      99:99:99:99
+
+            INGRESO DE INFORMACION:
+
+            TIPO DOC.TITULAR: [__]
+            NRO. DOC.TITULAR: [___________]
+            NRO DE CAJA.....: [___]
+
+            NRO DE CUENTA...: [_____]
+            TIPO DOC. AUTOR.: [__]
+            NRO. DOC. AUT...: [___________]
+            PORC. COMISION..: [___]
+            FECHA DE ALTA...: [__]/[__]/[____]
+
+            T. DOC NUEVO AUT: [__]
+            N. DOC NUEVO AUT: [___________]
+
+ [mensaje]                    PF5:RESTAURAR          PF12:VOLVER
+        </div>
+    </div>
+
+    <h3>Mapa de Transacciones CICS</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Trans ID</th><th>Programa</th><th>Mapa BMS</th><th>Función</th></tr>
+        <tr><td><span class="badge badge-blue">T254</span></td><td>PGMMEN54</td><td>MAP0254</td><td>Menú principal del sistema</td></tr>
+        <tr><td><span class="badge badge-green">S154</span></td><td>PCSAXT54</td><td>MCAXT54</td><td>Menú ABMC relación cliente/caja</td></tr>
+        <tr><td><span class="badge badge-green">S554</span></td><td>PCSAX554</td><td>MCSA554</td><td>Alta de relación cliente/caja</td></tr>
+        <tr><td><span class="badge badge-red">T654</span></td><td>PCSAX654</td><td>MCSA654</td><td>Baja de relación cliente/caja</td></tr>
+        <tr><td><span class="badge badge-purple">S754</span></td><td>PCSAX754</td><td>MCSA954 (MCSB954)</td><td>Modificación de cuenta</td></tr>
+        <tr><td><span class="badge badge-orange">A254</span></td><td>PCSAC254</td><td>MCSA254</td><td>Consulta de cajas</td></tr>
+        <tr><td><span class="badge badge-teal">S454</span></td><td>PCSVIS54</td><td>MCVIS54</td><td>Consulta de visitas</td></tr>
+    </table>
+    </div>
+</section>
+
+<!-- ═══════════════════ 6. PROCESOS BATCH ═══════════════════ -->
+<section id="batch">
+    <h2><span class="icon">&#9881;</span> Procesos Batch (JCL)</h2>
+
+    <div class="table-wrap">
+    <table>
+        <tr><th>JCL</th><th>Programa</th><th>Entrada</th><th>Salida</th><th>Función</th></tr>
+        <tr>
+            <td>JCLDBDOC</td><td>CSRELDOC</td>
+            <td>DB2 CSALTER</td>
+            <td>ALU0054.RELAC.DB2.BYDOC</td>
+            <td>Listado relaciones ordenadas por tipo/nro documento</td>
+        </tr>
+        <tr>
+            <td>JCLDBAUC</td><td>CSRELAUC</td>
+            <td>DB2 CSALTER</td>
+            <td>ALU0054.RELAC.DB2.BYAUC</td>
+            <td>Listado relaciones por autorizado (cédula)</td>
+        </tr>
+        <tr>
+            <td>JCLDBAUT</td><td>CSRELAUT</td>
+            <td>DB2 CSALTER</td>
+            <td>ALU0054.RELAC.DB2.BYAUT</td>
+            <td>Listado relaciones por autorizado (nombre)</td>
+        </tr>
+        <tr>
+            <td>JCLDBCOS</td><td>CSLISCOS</td>
+            <td>DB2 CSMAES + CSOBSERV</td>
+            <td>ALU0054.CSMAES.DB2.BYCOM</td>
+            <td>Listado cajas y comisiones</td>
+        </tr>
+        <tr>
+            <td>JCLDBLIB</td><td>CSLISLIB</td>
+            <td>DB2 CSMAES</td>
+            <td>ALU0054.CSMAES.DB2.FREE</td>
+            <td>Listado cajas libres/disponibles</td>
+        </tr>
+        <tr>
+            <td>JCLVIBOX</td><td>CSVISBOX</td>
+            <td>DB2 CSATENC</td>
+            <td>ALU0054.VISIT.DB2.BYBOX</td>
+            <td>Listado visitas ordenadas por caja</td>
+        </tr>
+        <tr>
+            <td>JCLVICUS</td><td>CSVISCUS</td>
+            <td>DB2 CSATENC</td>
+            <td>ALU0054.VISIT.DB2.BYCUS</td>
+            <td>Listado visitas ordenadas por cliente</td>
+        </tr>
+        <tr>
+            <td>JCLDBCL</td><td>LISCLIDB</td>
+            <td>DB2 CSCLIENT</td>
+            <td>ALU0054.CURSOS.DBCUSDNI / DBCUSNOM</td>
+            <td>Listado clientes por DNI y por nombre</td>
+        </tr>
+    </table>
+    </div>
+
+    <div class="tip">
+        <strong>Patrón de ejecución batch:</strong> Todos los JCL siguen el mismo esquema: (1) STEP0 — IDCAMS DELETE del dataset de salida previo, (2) STEP2 — Ejecución del programa COBOL mediante <code>IKJEFT01</code> conectando al subsistema DB2 <code>DB9G</code> con la sentencia <code>DSN SYSTEM(DB9G) → RUN PROGRAM(...) PLAN(...)</code>.
+    </div>
+</section>
+
+<!-- ═══════════════════ 7. FLUJOS DE NEGOCIO ═══════════════════ -->
+<section id="flujos">
+    <h2><span class="icon">&#128260;</span> Flujos de Negocio</h2>
+
+    <h3>1. Alta de Relación Cliente/Caja (Online — PCSAX554)</h3>
+    <div class="flow-steps">
+        <div class="flow-step" style="border-color:var(--primary);">
+            <span class="step-num">PASO 1</span>
+            Operador ingresa<br>Tipo Doc + Nro Doc
+        </div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--green);">
+            <span class="step-num">PASO 2</span>
+            Valida persona<br>en VSAM PERSONA
+        </div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--orange);">
+            <span class="step-num">PASO 3</span>
+            Selecciona caja libre<br>de VSAM MAECAJA
+        </div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--purple);">
+            <span class="step-num">PASO 4</span>
+            Ingresa datos contrato<br>(cuenta, autorizado, %)
+        </div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--accent);">
+            <span class="step-num">PASO 5</span>
+            Confirma y graba<br>en VSAM RELACCS
+        </div>
+    </div>
+
+    <div class="card green" style="margin-top:16px;">
+        <div class="card-title">Validaciones del Alta</div>
+        <ul style="margin:8px 0 0 20px; font-size:0.92rem;">
+            <li>Tipo documento debe ser DU, PA o PE</li>
+            <li>La persona debe existir en el archivo PERSONA</li>
+            <li>La caja seleccionada debe estar libre (marca activa = 'S' y sin relación previa)</li>
+            <li>El autorizado (si se indica) debe existir como persona válida</li>
+            <li>Validación de fecha bisiesto para fecha de alta</li>
+            <li>Porcentaje de bonificación de comisión entre 0 y 100</li>
+        </ul>
+    </div>
+
+    <h3>2. Baja de Relación Cliente/Caja (Online)</h3>
+    <div class="flow-steps">
+        <div class="flow-step"><span class="step-num">1</span>Ingreso clave<br>(Doc + Caja)</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step"><span class="step-num">2</span>Busca relación<br>en VSAM RELACCS</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step"><span class="step-num">3</span>Muestra datos<br>del contrato</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--accent);"><span class="step-num">4</span>Confirma y<br>elimina relación</div>
+    </div>
+
+    <h3>3. Procesamiento Batch de Novedades (CSABMDB2)</h3>
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="tl-title">Lectura de archivo NOVEDAD (QSAM)</div>
+            <div class="tl-desc">Se lee registro a registro el archivo de novedades con formato posicional de 80 bytes.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="tl-title">Clasificación por operación</div>
+            <div class="tl-desc">Primer carácter determina la acción: <strong>A</strong>=Alta, <strong>B</strong>=Baja, <strong>M</strong>=Modificación, <strong>C</strong>=Consulta.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="tl-title">Validación de datos</div>
+            <div class="tl-desc">Tipo documento (DU/PA/PE/ES/PO), existencia de caja en CSMAES, existencia de persona (si aplica), validación de claves numéricas.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="tl-title">Ejecución SQL sobre DB2</div>
+            <div class="tl-desc">INSERT en CSALTER (alta), DELETE + INSERT en CSBAJAS (baja), UPDATE en CSALTER (modificación), SELECT (consulta).</div>
+        </div>
+        <div class="timeline-item">
+            <div class="tl-title">Generación de listado</div>
+            <div class="tl-desc">Escribe resultado por registro (OK/NOK con código de error) en archivo QSAM de salida.</div>
+        </div>
+    </div>
+
+    <h3>4. Formato del Archivo de Novedades</h3>
+    <div class="code-block">
+<span class="cm">Pos  Largo  Campo              Descripción</span>
+<span class="cm">---  -----  ------             -----------</span>
+ 1      1   <span class="kw">OPERACION</span>          A=Alta, B=Baja, M=Modif, C=Consulta
+ 2      2   <span class="kw">TIP_DOC</span>            Tipo documento (DU/PA/PE)
+ 4     11   <span class="kw">NRO_DOC</span>            Número documento titular
+15      3   <span class="kw">NRO_CAJA</span>           Número de caja
+18      5   <span class="kw">NRO_CUENTA</span>         Número de cuenta
+23      2   <span class="kw">TIP_DOC_AUT</span>        Tipo doc autorizado
+25     11   <span class="kw">NRO_DOC_AUT</span>        Nro doc autorizado
+36      3   <span class="kw">PORC_BONIF</span>         % bonificación comisión
+39      2   <span class="kw">TIPO_CTA</span>           Tipo de cuenta
+41      8   <span class="kw">FECHA_ALTA</span>         Fecha AAAAMMDD
+    </div>
+
+    <h3>5. Liquidación de Comisiones (CSLIQDB2)</h3>
+    <div class="flow-steps">
+        <div class="flow-step"><span class="step-num">1</span>Lee CSMAES<br>(cajas activas)</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step"><span class="step-num">2</span>Busca tipo caja<br>en CSOBSERV</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step"><span class="step-num">3</span>Lee CSALTER<br>(relaciones)</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step"><span class="step-num">4</span>Calcula comisión<br>neta (base - bonif%)</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--green);"><span class="step-num">5</span>Genera archivo<br>liquidación</div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <div class="card-title">Fórmula de Comisión</div>
+        <div class="code-block">
+<span class="kw">COMISION_NETA</span> = <span class="str">CSOBSERV.CS_COMI</span> × (1 - <span class="num">CSALTER.CS_POR_BONIF_COMI</span> / 100)
+<span class="kw">TOTAL_A_DEBITAR</span> = <span class="str">COMISION_NETA</span> + <span class="str">CSOBSERV.CS_SEGURO</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ 8. INTEGRACIONES ═══════════════════ -->
+<section id="integraciones">
+    <h2><span class="icon">&#128279;</span> Integraciones y Relación entre Sistemas</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Mapa de Integraciones del Sistema</div>
+        <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif">
+            <!-- Central system -->
+            <rect x="280" y="130" width="240" height="80" rx="14" fill="#1a237e" stroke="#0d1642" stroke-width="2"/>
+            <text x="400" y="162" text-anchor="middle" fill="white" font-size="14" font-weight="700">Sistema Cajas</text>
+            <text x="400" y="182" text-anchor="middle" fill="#b0bec5" font-size="11">de Seguridad</text>
+
+            <!-- CICS -->
+            <rect x="40" y="20" width="160" height="60" rx="10" fill="#3949ab"/>
+            <text x="120" y="48" text-anchor="middle" fill="white" font-size="12" font-weight="600">CICS Region</text>
+            <text x="120" y="65" text-anchor="middle" fill="#b0bec5" font-size="10">Terminal 3270</text>
+            <line x1="200" y1="60" x2="300" y2="150" stroke="#5c6bc0" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+            <!-- DB2 -->
+            <rect x="600" y="20" width="160" height="60" rx="10" fill="#2e7d32"/>
+            <text x="680" y="48" text-anchor="middle" fill="white" font-size="12" font-weight="600">DB2 (DB9G)</text>
+            <text x="680" y="65" text-anchor="middle" fill="#b0bec5" font-size="10">SQL Embebido</text>
+            <line x1="600" y1="60" x2="500" y2="150" stroke="#43a047" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+            <!-- JES2 / Batch -->
+            <rect x="40" y="260" width="160" height="60" rx="10" fill="#c62828"/>
+            <text x="120" y="288" text-anchor="middle" fill="white" font-size="12" font-weight="600">JES2 Batch</text>
+            <text x="120" y="305" text-anchor="middle" fill="#ffcdd2" font-size="10">JCL + IKJEFT01</text>
+            <line x1="200" y1="280" x2="300" y2="200" stroke="#e53935" stroke-width="2" marker-end="url(#arrowRedG)"/>
+
+            <!-- VSAM -->
+            <rect x="600" y="260" width="160" height="60" rx="10" fill="#e65100"/>
+            <text x="680" y="288" text-anchor="middle" fill="white" font-size="12" font-weight="600">VSAM (KSDS)</text>
+            <text x="680" y="305" text-anchor="middle" fill="#ffe0b2" font-size="10">Personas, Cajas, Rel</text>
+            <line x1="600" y1="280" x2="500" y2="200" stroke="#ef6c00" stroke-width="2" marker-end="url(#arrowOrange)"/>
+
+            <!-- QSAM Novedades -->
+            <rect x="320" y="290" width="160" height="60" rx="10" fill="#6a1b9a"/>
+            <text x="400" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="600">QSAM</text>
+            <text x="400" y="335" text-anchor="middle" fill="#e1bee7" font-size="10">Novedades / Listados</text>
+            <line x1="400" y1="290" x2="400" y2="210" stroke="#8e24aa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+            <!-- IDCAMS -->
+            <rect x="40" y="140" width="140" height="50" rx="10" fill="#455a64"/>
+            <text x="110" y="165" text-anchor="middle" fill="white" font-size="11" font-weight="600">IDCAMS</text>
+            <text x="110" y="180" text-anchor="middle" fill="#b0bec5" font-size="9">Gestión Datasets</text>
+            <line x1="180" y1="165" x2="280" y2="165" stroke="#607d8b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+            <defs>
+                <marker id="arrowPurple" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5c6bc0"/></marker>
+                <marker id="arrowGreen" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#43a047"/></marker>
+                <marker id="arrowRedG" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e53935"/></marker>
+                <marker id="arrowOrange" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ef6c00"/></marker>
+            </defs>
+        </svg>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">CICS &harr; Programas Online</div>
+            <p>Los programas CICS se comunican entre sí mediante <code>EXEC CICS XCTL</code> (transferencia de control) y <code>EXEC CICS LINK</code>. El paso de datos se realiza a través de la <strong>COMMAREA</strong> (Communication Area), cuyo formato varía según el programa.</p>
+        </div>
+        <div class="card green">
+            <div class="card-title">Batch &harr; DB2</div>
+            <p>Los programas batch ejecutan SQL embebido contra el subsistema <code>DB9G</code>. Se invocan mediante <code>IKJEFT01</code> (TSO en batch) con la sintaxis <code>DSN SYSTEM(DB9G) → RUN PROGRAM(...) PLAN(...)</code>.</p>
+        </div>
+        <div class="card orange">
+            <div class="card-title">Online &harr; VSAM</div>
+            <p>Los programas CICS acceden a archivos VSAM mediante <code>EXEC CICS READ/WRITE/REWRITE/DELETE</code> sobre datasets definidos en la CSD (CICS System Definition). Tipo de acceso: KSDS con claves directas.</p>
+        </div>
+        <div class="card purple">
+            <div class="card-title">Novedades QSAM</div>
+            <p>Los archivos QSAM de novedades son archivos secuenciales de largo fijo (FB) que actúan como input para los procesos batch. Cada registro contiene una novedad con su operación codificada.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ 9. INVENTARIO ═══════════════════ -->
+<section id="inventario">
+    <h2><span class="icon">&#128218;</span> Inventario Completo de Artefactos</h2>
+
+    <h3>Programas COBOL (.cbl)</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Archivo</th><th>Programa</th><th>Tipo</th><th>Líneas</th><th>Descripción</th></tr>
+        <tr><td>PGMMEN54.cbl</td><td>PGMMEN54</td><td><span class="badge badge-blue">CICS</span></td><td>300</td><td>Menú principal del sistema</td></tr>
+        <tr><td>PCSAXT54.cbl</td><td>PCSAXT54</td><td><span class="badge badge-blue">CICS</span></td><td>349</td><td>Menú ABMC relación cliente/caja</td></tr>
+        <tr><td>PCSAX554.cbl</td><td>PCSAX554</td><td><span class="badge badge-blue">CICS</span></td><td>1233</td><td>Alta de relación cliente/caja</td></tr>
+        <tr><td>PCSACT54.cbl</td><td>PCSACT54</td><td><span class="badge badge-blue">CICS</span></td><td>~600</td><td>ABMC maestro de cajas</td></tr>
+        <tr><td>PCSAC254.cbl</td><td>PCSAC254</td><td><span class="badge badge-blue">CICS</span></td><td>654</td><td>Consulta de cajas</td></tr>
+        <tr><td>PCSAX754.cbl</td><td>PCSAX754</td><td><span class="badge badge-blue">CICS</span></td><td>944</td><td>Modificación de cuenta en relación</td></tr>
+        <tr><td>PCSVIS54.cbl</td><td>PCSVIS54</td><td><span class="badge badge-blue">CICS</span></td><td>1323</td><td>Consulta de visitas</td></tr>
+        <tr><td>CSABMDB2.cbl</td><td>CSABMDB2</td><td><span class="badge badge-red">Batch</span></td><td>~800</td><td>Gestión masiva de contratos (DB2)</td></tr>
+        <tr><td>CSVISDB2.cbl</td><td>CSVISDB2</td><td><span class="badge badge-red">Batch</span></td><td>~600</td><td>Alta masiva de visitas (DB2)</td></tr>
+        <tr><td>CSRELDOC.cbl</td><td>CSRELDOC</td><td><span class="badge badge-red">Batch</span></td><td>~400</td><td>Listado relaciones por documento</td></tr>
+        <tr><td>CSLISCOS.cbl</td><td>CSLISCOS</td><td><span class="badge badge-red">Batch</span></td><td>~350</td><td>Listado cajas y comisiones</td></tr>
+        <tr><td>CSLIQDB2.cbl</td><td>CSLIQDB2</td><td><span class="badge badge-red">Batch</span></td><td>~700</td><td>Liquidador de comisiones</td></tr>
+    </table>
+    </div>
+
+    <h3>Copybooks (.cpy) — Estructuras de Datos</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Archivo</th><th>Estructura</th><th>Uso</th></tr>
+        <tr><td>CPPERSON.cpy</td><td>REG-PERSONA</td><td>Layout VSAM Personas (160 bytes, key 1-13)</td></tr>
+        <tr><td>CSCLIEN.cpy</td><td>REG-CLIENTE</td><td>Layout VSAM Clientes (160 bytes, key 1-13)</td></tr>
+        <tr><td>CSRELAC.cpy</td><td>CR-RELA</td><td>Layout VSAM Relación Cliente/Caja (80 bytes, key 1-16)</td></tr>
+        <tr><td>CSVISIT.cpy</td><td>REG-CAJA-VIS</td><td>Layout VSAM Visitas (80 bytes, key 14-17)</td></tr>
+        <tr><td>CSCAJA.cpy</td><td>—</td><td>Layout VSAM Maestro Cajas</td></tr>
+        <tr><td>CSDESC.cpy</td><td>CD-CAJA</td><td>Layout VSAM Descripción Cajas (80 bytes, key 1-3)</td></tr>
+        <tr><td>CSALTER.cpy</td><td>CS-ALTER-REG</td><td>DCLGEN tabla DB2 CSALTER (9 cols)</td></tr>
+        <tr><td>CSATENC.cpy</td><td>CS-ATENC-REG</td><td>DCLGEN tabla DB2 CSATENC (7 cols)</td></tr>
+        <tr><td>CSBAJAS.cpy</td><td>CS-BAJAS-REG</td><td>DCLGEN tabla DB2 CSBAJAS (12 cols)</td></tr>
+        <tr><td>CSOBSERV.cpy</td><td>CS-OBSERV-REG</td><td>DCLGEN tabla DB2 CSOBSERV (9 cols)</td></tr>
+        <tr><td>MAP0154.cpy</td><td>MAP0154I/O</td><td>Symbolic Map — menú ABMC alt</td></tr>
+        <tr><td>MAP0254.cpy</td><td>MAP0254I/O</td><td>Symbolic Map — menú principal</td></tr>
+        <tr><td>MAP0554.cpy</td><td>MAP0554I/O</td><td>Symbolic Map — consulta contratos</td></tr>
+        <tr><td>MCSA254.cpy</td><td>MCSA254I/O</td><td>Symbolic Map — consulta cajas</td></tr>
+        <tr><td>MCSA554.cpy</td><td>MCSA554I/O</td><td>Symbolic Map — alta relación</td></tr>
+        <tr><td>MCSA654.cpy</td><td>MCSA654I/O</td><td>Symbolic Map — baja relación</td></tr>
+        <tr><td>MCSA754.cpy</td><td>MCSA754I/O</td><td>Symbolic Map — modificación</td></tr>
+        <tr><td>MCSA954.cpy</td><td>MCSA954I/O</td><td>Symbolic Map — modif. autorizado/cuenta</td></tr>
+        <tr><td>MCVIS54.cpy</td><td>MCVIS54I/O</td><td>Symbolic Map — consulta visitas</td></tr>
+        <tr><td>MCACT54.cpy</td><td>MCACT54I/O</td><td>Symbolic Map — ABMC cajas</td></tr>
+    </table>
+    </div>
+
+    <h3>Mapas BMS (.bms) — Definición de Pantallas</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Archivo</th><th>Mapset</th><th>Pantalla</th></tr>
+        <tr><td>MAP0154.bms</td><td>MAP0154</td><td>Menú ABMC Relación (versión alternativa)</td></tr>
+        <tr><td>MAP0254.bms</td><td>MAP0254</td><td>Menú Principal del Sistema</td></tr>
+        <tr><td>MAP0554.bms</td><td>MAP0554</td><td>Consulta de Contratos de Caja</td></tr>
+        <tr><td>MCAXT54.bms</td><td>MCAXT54</td><td>Menú ABMC Relación Cliente/Caja</td></tr>
+        <tr><td>MCSA254.bms</td><td>MCSA254</td><td>Consulta de Cajas (listado paginado)</td></tr>
+        <tr><td>MCSA654.bms</td><td>MCSA654</td><td>Baja de Contratos Caja de Seguridad</td></tr>
+        <tr><td>MCSA954.bms</td><td>MCSA954</td><td>Modif. Autorizado + Modif. Cuenta (2 mapas)</td></tr>
+    </table>
+    </div>
+
+    <h3>DDL DB2 (.ddl)</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Archivo</th><th>Tabla</th><th>Schema</th><th>Cols</th></tr>
+        <tr><td>CSALTER.cpy</td><td>ALU0054.CSALTER</td><td>ALU0054</td><td>9</td></tr>
+        <tr><td>CSATENC.ddl</td><td>ALU0054.CSATENC</td><td>ALU0054</td><td>7</td></tr>
+        <tr><td>CSBAJAS.ddl</td><td>ALU0054.CSBAJAS</td><td>ALU0054</td><td>12</td></tr>
+        <tr><td>CSOBSERV.ddl</td><td>ALU0054.CSOBSERV</td><td>ALU0054</td><td>9</td></tr>
+        <tr><td>CSMAES.ddl</td><td>ALU0054.CSMAES</td><td>ALU0054</td><td>4</td></tr>
+    </table>
+    </div>
+
+    <h3>Jobs JCL (.jcl)</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Archivo</th><th>Programa</th><th>Dataset Salida</th></tr>
+        <tr><td>JCLDBDOC.jcl</td><td>CSRELDOC</td><td>ALU0054.RELAC.DB2.BYDOC</td></tr>
+        <tr><td>JCLDBAUC.jcl</td><td>CSRELAUC</td><td>ALU0054.RELAC.DB2.BYAUC</td></tr>
+        <tr><td>JCLDBAUT.jcl</td><td>CSRELAUT</td><td>ALU0054.RELAC.DB2.BYAUT</td></tr>
+        <tr><td>JCLDBCOS.jcl</td><td>CSLISCOS</td><td>ALU0054.CSMAES.DB2.BYCOM</td></tr>
+        <tr><td>JCLDBLIB.jcl</td><td>CSLISLIB</td><td>ALU0054.CSMAES.DB2.FREE</td></tr>
+        <tr><td>JCLVIBOX.jcl</td><td>CSVISBOX</td><td>ALU0054.VISIT.DB2.BYBOX</td></tr>
+        <tr><td>JCLVICUS.jcl</td><td>CSVISCUS</td><td>ALU0054.VISIT.DB2.BYCUS</td></tr>
+        <tr><td>JCLDBCL.jcl</td><td>LISCLIDB</td><td>ALU0054.CURSOS.DBCUSDNI/DBCUSNOM</td></tr>
+    </table>
+    </div>
+
+    <h3>Archivos de Datos (.txt)</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Archivo</th><th>Contenido</th><th>Registros</th></tr>
+        <tr><td>PERSONA.txt</td><td>Datos de prueba VSAM Personas (DU + datos personales)</td><td>~118</td></tr>
+        <tr><td>RELACION.txt</td><td>Datos de prueba VSAM Relaciones cliente/caja</td><td>Variable</td></tr>
+        <tr><td>NOVEDAD_RELACION.txt</td><td>Archivo de novedades de prueba (A/B/M/C)</td><td>77</td></tr>
+    </table>
+    </div>
+</section>
+
+<!-- ═══════════════════ 10. GLOSARIO ═══════════════════ -->
+<section id="glosario">
+    <h2><span class="icon">&#128214;</span> Glosario Técnico</h2>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Plataforma Mainframe</div>
+            <div class="table-wrap">
+            <table>
+                <tr><td><strong>CICS</strong></td><td>Customer Information Control System — Monitor transaccional IBM</td></tr>
+                <tr><td><strong>BMS</strong></td><td>Basic Mapping Support — Mapeo de pantallas 3270</td></tr>
+                <tr><td><strong>DB2</strong></td><td>Base de datos relacional IBM para z/OS</td></tr>
+                <tr><td><strong>VSAM</strong></td><td>Virtual Storage Access Method — Archivos indexados</td></tr>
+                <tr><td><strong>KSDS</strong></td><td>Key-Sequenced Data Set — VSAM con clave primaria</td></tr>
+                <tr><td><strong>QSAM</strong></td><td>Queued Sequential Access Method — Archivos secuenciales</td></tr>
+                <tr><td><strong>JCL</strong></td><td>Job Control Language — Lenguaje de control de trabajos</td></tr>
+                <tr><td><strong>JES2</strong></td><td>Job Entry Subsystem — Gestión de jobs batch</td></tr>
+                <tr><td><strong>IDCAMS</strong></td><td>Utility para gestión de datasets (DELETE, DEFINE, etc.)</td></tr>
+                <tr><td><strong>IKJEFT01</strong></td><td>TSO en batch — permite ejecutar DB2 desde JCL</td></tr>
+            </table>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">Dominio de Negocio</div>
+            <div class="table-wrap">
+            <table>
+                <tr><td><strong>Caja de Seguridad</strong></td><td>Compartimento físico en bóveda bancaria para resguardo de valores</td></tr>
+                <tr><td><strong>Relación</strong></td><td>Contrato entre un cliente (titular) y una caja específica</td></tr>
+                <tr><td><strong>Titular</strong></td><td>Persona dueña del contrato de caja de seguridad</td></tr>
+                <tr><td><strong>Autorizado</strong></td><td>Persona con permiso del titular para acceder a la caja</td></tr>
+                <tr><td><strong>Novedad</strong></td><td>Registro de un cambio a procesar (alta, baja, modificación)</td></tr>
+                <tr><td><strong>Comisión</strong></td><td>Costo periódico por uso de la caja de seguridad</td></tr>
+                <tr><td><strong>Bonificación</strong></td><td>Porcentaje de descuento sobre la comisión base</td></tr>
+                <tr><td><strong>Visita</strong></td><td>Registro de acceso a la bóveda por titular o autorizado</td></tr>
+                <tr><td><strong>Liquidación</strong></td><td>Proceso de cálculo y débito de comisiones a cuentas</td></tr>
+                <tr><td><strong>ABMC</strong></td><td>Alta, Baja, Modificación y Consulta</td></tr>
+            </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+</div><!-- .container -->
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<div style="background:var(--primary); color:white; text-align:center; padding:24px; margin-top:48px; font-size:0.85rem;">
+    <p>Sistema de Cajas de Seguridad — Banco Santander</p>
+    <p style="opacity:0.6; margin-top:4px;">Documentación generada a partir del repositorio <code style="color:#90caf9;">sistemaCajas</code> | Febrero 2025</p>
+</div>
+
+<!-- Smooth scroll + active nav -->
+<script>
+document.querySelectorAll('.nav a').forEach(a => {
+    a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+});
+window.addEventListener('scroll', () => {
+    const sections = document.querySelectorAll('section[id]');
+    const links = document.querySelectorAll('.nav a');
+    let current = '';
+    sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    links.forEach(l => {
+        l.classList.remove('active');
+        if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+    });
+});
+</script>
+</body>
+</html>
