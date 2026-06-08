@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Migración COBOL → Java — Sistema Cajas de Seguridad / ACSE</title>
+    <style>
+        :root {
+            --primary: #0d47a1;
+            --primary-light: #1976d2;
+            --primary-bg: #e3f2fd;
+            --accent: #c62828;
+            --accent-light: #ef5350;
+            --accent-bg: #fce4ec;
+            --green: #2e7d32;
+            --green-bg: #e8f5e9;
+            --orange: #e65100;
+            --orange-bg: #fff3e0;
+            --purple: #6a1b9a;
+            --purple-bg: #f3e5f5;
+            --teal: #00695c;
+            --teal-bg: #e0f2f1;
+            --amber: #f57f17;
+            --amber-bg: #fffde7;
+            --bg: #f5f6fa;
+            --card: #ffffff;
+            --text: #212121;
+            --text-light: #616161;
+            --border: #e0e0e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 50%, #1976d2 100%);
+            color: white; padding: 52px 24px 40px; text-align: center; position: relative;
+        }
+        .header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, #c62828, #ff6f00, #2e7d32, #1565c0); }
+        .header h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.5px; }
+        .header .subtitle { font-size: 1.15rem; opacity: 0.9; margin-top: 6px; }
+        .header .meta { margin-top: 16px; font-size: 0.85rem; opacity: 0.7; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+
+        /* NAV */
+        .nav { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+        .nav-inner { max-width: 1260px; margin: 0 auto; padding: 0 20px; display: flex; gap: 2px; overflow-x: auto; }
+        .nav a { padding: 13px 16px; text-decoration: none; color: var(--text-light); font-size: 0.84rem; font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; transition: all 0.2s; }
+        .nav a:hover, .nav a.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        /* LAYOUT */
+        .container { max-width: 1260px; margin: 0 auto; padding: 32px 24px; }
+        section { margin-bottom: 48px; scroll-margin-top: 64px; }
+        h2 { font-size: 1.5rem; color: var(--primary); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary); display: flex; align-items: center; gap: 10px; }
+        h2 .icon { font-size: 1.3rem; }
+        h3 { font-size: 1.12rem; color: var(--primary-light); margin: 24px 0 12px; }
+        h4 { font-size: 1rem; color: #333; margin: 16px 0 8px; }
+        p { margin-bottom: 10px; }
+        ul, ol { margin: 8px 0 12px 24px; }
+        li { margin-bottom: 5px; font-size: 0.94rem; }
+
+        /* CARDS */
+        .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px; border-left: 4px solid var(--primary); }
+        .card.red { border-left-color: var(--accent); }
+        .card.green { border-left-color: var(--green); }
+        .card.orange { border-left-color: var(--orange); }
+        .card.purple { border-left-color: var(--purple); }
+        .card.teal { border-left-color: var(--teal); }
+        .card.amber { border-left-color: var(--amber); }
+        .card-title { font-weight: 700; font-size: 1.05rem; color: var(--primary); margin-bottom: 8px; }
+
+        /* GRIDS */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+
+        /* TABLES */
+        .table-wrap { overflow-x: auto; margin: 16px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th { background: var(--primary); color: white; padding: 10px 14px; text-align: left; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+        tr:nth-child(even) { background: #f8f9fc; }
+        tr:hover { background: #e8eaf6; }
+
+        /* BADGES */
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-blue { background: #e3f2fd; color: var(--primary); }
+        .badge-green { background: #e8f5e9; color: var(--green); }
+        .badge-red { background: #fce4ec; color: var(--accent); }
+        .badge-orange { background: #fff3e0; color: var(--orange); }
+        .badge-purple { background: #f3e5f5; color: var(--purple); }
+        .badge-teal { background: #e0f2f1; color: var(--teal); }
+        .badge-amber { background: #fffde7; color: #f57f17; }
+
+        /* TIP / WARN / INFO BOXES */
+        .tip { background: var(--green-bg); border-left: 4px solid var(--green); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; font-size: 0.92rem; }
+        .warn { background: var(--orange-bg); border-left: 4px solid var(--orange); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; font-size: 0.92rem; }
+        .info { background: var(--primary-bg); border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; font-size: 0.92rem; }
+        .danger { background: var(--accent-bg); border-left: 4px solid var(--accent); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 16px 0; font-size: 0.92rem; }
+
+        /* FLOW */
+        .flow-steps { display: flex; flex-wrap: wrap; gap: 0; align-items: center; margin: 20px 0; }
+        .flow-step { background: var(--card); border: 2px solid var(--primary); border-radius: 10px; padding: 14px 18px; text-align: center; font-size: 0.86rem; font-weight: 500; min-width: 150px; }
+        .flow-arrow { font-size: 1.5rem; color: var(--primary); padding: 0 6px; flex-shrink: 0; }
+        .flow-step .step-num { display: block; font-size: 0.68rem; color: var(--text-light); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* TIMELINE */
+        .phase-timeline { position: relative; padding-left: 40px; margin: 24px 0; }
+        .phase-timeline::before { content: ''; position: absolute; left: 16px; top: 0; bottom: 0; width: 4px; background: linear-gradient(to bottom, var(--primary), var(--green), var(--orange), var(--accent)); border-radius: 2px; }
+        .phase-item { position: relative; margin-bottom: 28px; padding-left: 24px; }
+        .phase-item::before { content: ''; position: absolute; left: -28px; top: 4px; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 3px var(--primary); }
+        .phase-item.p1::before { background: var(--primary); box-shadow: 0 0 0 3px var(--primary); }
+        .phase-item.p2::before { background: var(--green); box-shadow: 0 0 0 3px var(--green); }
+        .phase-item.p3::before { background: var(--orange); box-shadow: 0 0 0 3px var(--orange); }
+        .phase-item.p4::before { background: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+        .phase-item.p5::before { background: var(--purple); box-shadow: 0 0 0 3px var(--purple); }
+        .phase-item .ph-title { font-weight: 700; font-size: 1.05rem; }
+        .phase-item .ph-dur { font-size: 0.82rem; color: var(--text-light); }
+        .phase-item .ph-desc { margin-top: 6px; font-size: 0.92rem; }
+
+        /* CODE */
+        code { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.85rem; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
+        .code-block { background: #1e1e2e; color: #cdd6f4; padding: 18px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; line-height: 1.7; margin: 12px 0; font-family: 'Cascadia Code', monospace; }
+        .code-block .kw { color: #cba6f7; }
+        .code-block .ty { color: #89b4fa; }
+        .code-block .str { color: #a6e3a1; }
+        .code-block .cm { color: #6c7086; font-style: italic; }
+        .code-block .ann { color: #fab387; }
+
+        /* RISK MATRIX */
+        .risk-high { background: #fce4ec; color: #b71c1c; font-weight: 700; }
+        .risk-med { background: #fff3e0; color: #e65100; font-weight: 600; }
+        .risk-low { background: #e8f5e9; color: #2e7d32; font-weight: 600; }
+
+        /* STAT ROW */
+        .stat-row { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+        .stat-card { flex: 1; min-width: 160px; background: var(--card); border-radius: var(--radius); padding: 20px; text-align: center; box-shadow: var(--shadow); }
+        .stat-card .number { font-size: 1.8rem; font-weight: 800; }
+        .stat-card .label { font-size: 0.82rem; color: var(--text-light); margin-top: 4px; }
+
+        /* DIAGRAM */
+        .diagram-container { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 20px 0; text-align: center; overflow-x: auto; }
+        .diagram-title { font-weight: 600; color: var(--primary); margin-bottom: 16px; font-size: 1rem; }
+
+        /* ACCORDION */
+        details { margin: 8px 0; }
+        details summary { cursor: pointer; padding: 12px 16px; background: #e8eaf6; border-radius: 8px; font-weight: 600; font-size: 0.95rem; color: var(--primary); list-style: none; }
+        details summary::before { content: '▸ '; }
+        details[open] summary::before { content: '▾ '; }
+        details[open] summary { border-radius: 8px 8px 0 0; }
+        details .detail-body { padding: 16px; border: 1px solid #e8eaf6; border-top: none; border-radius: 0 0 8px 8px; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5rem; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .flow-steps { flex-direction: column; align-items: stretch; }
+            .flow-arrow { transform: rotate(90deg); text-align: center; }
+            .stat-row { flex-direction: column; }
+        }
+        @media print {
+            .nav { display: none; }
+            .header { padding: 20px; }
+            section { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════ HEADER ═══════ -->
+<div class="header">
+    <h1>Plan de Migración COBOL → Java</h1>
+    <div class="subtitle">Sistema de Cajas de Seguridad / ACSE — Banco Santander</div>
+    <div class="meta">
+        <span>Origen: COBOL / CICS / DB2 / VSAM / JCL</span>
+        <span>Destino: Java 21 / Spring Boot / Spring Batch / PostgreSQL</span>
+        <span>Estrategia: Reingeniería Funcional por Dominios</span>
+    </div>
+</div>
+
+<!-- ═══════ NAV ═══════ -->
+<div class="nav">
+    <div class="nav-inner">
+        <a href="#resumen">Resumen</a>
+        <a href="#alcance">1. Alcance</a>
+        <a href="#estrategia">2. Estrategia Técnica</a>
+        <a href="#datos">3. Datos y Performance</a>
+        <a href="#integraciones">4. Integraciones</a>
+        <a href="#validacion">5. Validación</a>
+        <a href="#riesgos">6. Riesgos</a>
+        <a href="#ejecucion">7. Plan de Ejecución</a>
+        <a href="#stack">Stack Tecnológico</a>
+    </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════ RESUMEN EJECUTIVO ═══════ -->
+<section id="resumen">
+    <h2><span class="icon">&#128203;</span> Resumen Ejecutivo</h2>
+
+    <div class="stat-row">
+        <div class="stat-card"><div class="number" style="color:var(--primary)">12</div><div class="label">Programas COBOL a migrar</div></div>
+        <div class="stat-card"><div class="number" style="color:var(--green)">4</div><div class="label">Microservicios destino</div></div>
+        <div class="stat-card"><div class="number" style="color:var(--orange)">5</div><div class="label">Fases de ejecución</div></div>
+        <div class="stat-card"><div class="number" style="color:var(--accent)">5</div><div class="label">Tablas DB2 → PostgreSQL</div></div>
+        <div class="stat-card"><div class="number" style="color:var(--purple)">~8 meses</div><div class="label">Estimación total</div></div>
+    </div>
+
+    <div class="card">
+        <p>Este plan define la estrategia de migración del Sistema de Cajas de Seguridad desde la plataforma mainframe (COBOL/CICS/DB2/VSAM/JCL) hacia una arquitectura moderna basada en <strong>Java 21 + Spring Boot + Spring Batch + PostgreSQL</strong>.</p>
+        <p>La migración <strong>no es una traducción programa a programa</strong>, sino una <strong>reingeniería funcional por dominios</strong> que agrupa los 12 programas COBOL en 4 microservicios cohesivos, preservando el comportamiento punta a punta del sistema actual.</p>
+    </div>
+
+    <div class="info">
+        <strong>Principio rector:</strong> Cada componente migrado debe producir los <em>mismos resultados funcionales</em> que el sistema COBOL original, validados mediante corrida paralela. Solo después de aprobada la equivalencia se realiza el cutover.
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Visión General: COBOL Actual → Java Destino</div>
+        <svg viewBox="0 0 960 340" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif">
+            <!-- COBOL Side -->
+            <rect x="20" y="20" width="400" height="300" rx="14" fill="#fce4ec" stroke="#ef9a9a" stroke-width="1.5"/>
+            <text x="220" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#b71c1c">SISTEMA ACTUAL (COBOL/Mainframe)</text>
+
+            <rect x="40" y="70" width="170" height="36" rx="6" fill="#c62828"/><text x="125" y="93" text-anchor="middle" fill="white" font-size="11" font-weight="600">7 Prog. CICS Online</text>
+            <rect x="230" y="70" width="170" height="36" rx="6" fill="#c62828"/><text x="315" y="93" text-anchor="middle" fill="white" font-size="11" font-weight="600">5 Prog. Batch JCL</text>
+            <rect x="40" y="120" width="170" height="36" rx="6" fill="#e65100"/><text x="125" y="143" text-anchor="middle" fill="white" font-size="11" font-weight="600">3 Archivos VSAM</text>
+            <rect x="230" y="120" width="170" height="36" rx="6" fill="#2e7d32"/><text x="315" y="143" text-anchor="middle" fill="white" font-size="11" font-weight="600">5 Tablas DB2</text>
+            <rect x="40" y="170" width="170" height="36" rx="6" fill="#6a1b9a"/><text x="125" y="193" text-anchor="middle" fill="white" font-size="11" font-weight="600">7 Mapas BMS 3270</text>
+            <rect x="230" y="170" width="170" height="36" rx="6" fill="#455a64"/><text x="315" y="193" text-anchor="middle" fill="white" font-size="11" font-weight="600">8 Jobs JCL</text>
+            <rect x="40" y="220" width="360" height="36" rx="6" fill="#37474f"/><text x="220" y="243" text-anchor="middle" fill="white" font-size="11" font-weight="600">NOVEDAD QSAM (80 bytes FB) + Listados Impresos</text>
+            <rect x="40" y="270" width="360" height="30" rx="6" fill="#546e7a"/><text x="220" y="290" text-anchor="middle" fill="white" font-size="10">COMMAREA / XCTL / DB2 PLAN / IDCAMS / IKJEFT01</text>
+
+            <!-- Arrow -->
+            <path d="M 430 170 L 530 170" stroke="#1565c0" stroke-width="3" fill="none" marker-end="url(#migArrow)"/>
+            <text x="480" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#1565c0">MIGRACIÓN</text>
+            <text x="480" y="195" text-anchor="middle" font-size="9" fill="#1565c0">Reingeniería</text>
+            <text x="480" y="207" text-anchor="middle" font-size="9" fill="#1565c0">Funcional</text>
+
+            <!-- Java Side -->
+            <rect x="540" y="20" width="400" height="300" rx="14" fill="#e3f2fd" stroke="#90caf9" stroke-width="1.5"/>
+            <text x="740" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#0d47a1">SISTEMA DESTINO (Java/Cloud-Ready)</text>
+
+            <rect x="560" y="70" width="170" height="36" rx="6" fill="#1565c0"/><text x="645" y="93" text-anchor="middle" fill="white" font-size="11" font-weight="600">API REST (Spring Boot)</text>
+            <rect x="750" y="70" width="170" height="36" rx="6" fill="#1565c0"/><text x="835" y="93" text-anchor="middle" fill="white" font-size="11" font-weight="600">Spring Batch Jobs</text>
+            <rect x="560" y="120" width="360" height="36" rx="6" fill="#2e7d32"/><text x="740" y="143" text-anchor="middle" fill="white" font-size="11" font-weight="600">PostgreSQL (5 tablas migradas + auditoría)</text>
+            <rect x="560" y="170" width="170" height="36" rx="6" fill="#6a1b9a"/><text x="645" y="193" text-anchor="middle" fill="white" font-size="11" font-weight="600">Frontend Web (SPA)</text>
+            <rect x="750" y="170" width="170" height="36" rx="6" fill="#00695c"/><text x="835" y="193" text-anchor="middle" fill="white" font-size="11" font-weight="600">Scheduler (Quartz)</text>
+            <rect x="560" y="220" width="360" height="36" rx="6" fill="#37474f"/><text x="740" y="243" text-anchor="middle" fill="white" font-size="11" font-weight="600">CSV/JSON Flat Files + PDF/Excel Reportes</text>
+            <rect x="560" y="270" width="360" height="30" rx="6" fill="#546e7a"/><text x="740" y="290" text-anchor="middle" fill="white" font-size="10">JPA/Hibernate / Kafka/MQ / S3/MinIO / OpenAPI</text>
+
+            <defs><marker id="migArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1565c0"/></marker></defs>
+        </svg>
+    </div>
+</section>
+
+<!-- ═══════ 1. ALCANCE FUNCIONAL ═══════ -->
+<section id="alcance">
+    <h2><span class="icon">&#127919;</span> 1. Alcance Funcional</h2>
+
+    <h3>1.1 Procesos Online (CICS → API REST + Frontend)</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Programa COBOL</th><th>Trans</th><th>Función Actual</th><th>Componente Java Destino</th><th>Tipo</th></tr>
+        <tr><td>PGMMEN54</td><td>T254</td><td>Menú principal del sistema</td><td>Frontend SPA (router/navegación)</td><td><span class="badge badge-purple">UI</span></td></tr>
+        <tr><td>PCSAXT54</td><td>S154</td><td>Menú ABMC relación cliente/caja</td><td>Frontend SPA (submenú)</td><td><span class="badge badge-purple">UI</span></td></tr>
+        <tr><td>PCSAX554</td><td>S554</td><td>Alta relación cliente/caja</td><td><code>ContractService.create()</code></td><td><span class="badge badge-blue">API</span></td></tr>
+        <tr><td>PCSAX654</td><td>T654</td><td>Baja relación cliente/caja</td><td><code>ContractService.cancel()</code></td><td><span class="badge badge-red">API</span></td></tr>
+        <tr><td>PCSAX754</td><td>S754</td><td>Modif. cuenta en relación</td><td><code>ContractService.updateAccount()</code></td><td><span class="badge badge-blue">API</span></td></tr>
+        <tr><td>PCSAUT54</td><td>S254</td><td>Modif. autorizado</td><td><code>ContractService.updateAuthorized()</code></td><td><span class="badge badge-blue">API</span></td></tr>
+        <tr><td>PCSAC254</td><td>A254</td><td>Consulta cajas libre/ocupada</td><td><code>SafeBoxService.list()</code></td><td><span class="badge badge-green">API</span></td></tr>
+        <tr><td>PCSACT54</td><td>—</td><td>ABMC maestro cajas</td><td><code>SafeBoxService.crud()</code></td><td><span class="badge badge-green">API</span></td></tr>
+        <tr><td>PCSVIS54</td><td>S454</td><td>Consulta visitas</td><td><code>VisitService.search()</code></td><td><span class="badge badge-teal">API</span></td></tr>
+    </table>
+    </div>
+
+    <h3>1.2 Procesos Batch (JCL → Spring Batch)</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Programa COBOL</th><th>JCL</th><th>Función Actual</th><th>Spring Batch Job</th><th>Prioridad</th></tr>
+        <tr><td>CSABMDB2</td><td>—</td><td>Gestión masiva contratos (novedades)</td><td><code>ContractBulkJob</code></td><td><span class="badge badge-red">Alta</span></td></tr>
+        <tr><td>CSVISDB2</td><td>JCLVIBOX/VICUS</td><td>Alta masiva de visitas</td><td><code>VisitBulkJob</code></td><td><span class="badge badge-red">Alta</span></td></tr>
+        <tr><td>CSLIQDB2</td><td>—</td><td>Liquidación de comisiones</td><td><code>CommissionLiquidationJob</code></td><td><span class="badge badge-red">Alta</span></td></tr>
+        <tr><td>CSRELDOC</td><td>JCLDBDOC</td><td>Listado relaciones por documento</td><td><code>ContractReportJob</code></td><td><span class="badge badge-orange">Media</span></td></tr>
+        <tr><td>CSRELAUC</td><td>JCLDBAUC</td><td>Listado relaciones por autorizado</td><td>(misma clase, distinto parámetro)</td><td><span class="badge badge-orange">Media</span></td></tr>
+        <tr><td>CSRELAUT</td><td>JCLDBAUT</td><td>Listado relaciones por autorizado</td><td>(misma clase, distinto parámetro)</td><td><span class="badge badge-orange">Media</span></td></tr>
+        <tr><td>CSLISCOS</td><td>JCLDBCOS</td><td>Listado cajas y comisiones</td><td><code>SafeBoxReportJob</code></td><td><span class="badge badge-green">Baja</span></td></tr>
+        <tr><td>CSLISLIB</td><td>JCLDBLIB</td><td>Listado cajas libres</td><td>(misma clase, filtro distinto)</td><td><span class="badge badge-green">Baja</span></td></tr>
+    </table>
+    </div>
+
+    <div class="tip">
+        <strong>Consolidación:</strong> Los 3 programas de listado de relaciones (CSRELDOC, CSRELAUC, CSRELAUT) se consolidan en un único <code>ContractReportJob</code> parametrizable por criterio de ordenamiento. Lo mismo aplica para CSLISCOS + CSLISLIB → <code>SafeBoxReportJob</code>. Esto reduce 8 programas batch a <strong>4 Spring Batch Jobs</strong>.
+    </div>
+
+    <h3>1.3 Datos a Migrar</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Origen</th><th>Tipo</th><th>Destino PostgreSQL</th><th>Registros Est.</th><th>Observaciones</th></tr>
+        <tr><td>ALU0054.CSALTER</td><td>DB2</td><td><code>contracts</code></td><td>~500-5K</td><td>Relaciones activas cliente-caja</td></tr>
+        <tr><td>ALU0054.CSMAES</td><td>DB2</td><td><code>safe_boxes</code></td><td>~999</td><td>Maestro de cajas (001-999)</td></tr>
+        <tr><td>ALU0054.CSOBSERV</td><td>DB2</td><td><code>box_types</code></td><td>4</td><td>Catálogo SMA/MED/LAR/HIP</td></tr>
+        <tr><td>ALU0054.CSBAJAS</td><td>DB2</td><td><code>contract_cancellations</code></td><td>Variable</td><td>Histórico de bajas con auditoría</td></tr>
+        <tr><td>ALU0054.CSATENC</td><td>DB2</td><td><code>visits</code></td><td>~10K+</td><td>Registros de visitas</td></tr>
+        <tr><td>PERSONA VSAM</td><td>KSDS</td><td>(Sistema externo / API Personas)</td><td>~118+</td><td>No migrar: consumir desde API existente del banco</td></tr>
+        <tr><td>RELACCS VSAM</td><td>KSDS</td><td>→ <code>contracts</code></td><td>Duplica CSALTER</td><td>Unificar con CSALTER en una sola tabla</td></tr>
+        <tr><td>MAECAJA VSAM</td><td>KSDS</td><td>→ <code>safe_boxes</code></td><td>Duplica CSMAES</td><td>Unificar con CSMAES en una sola tabla</td></tr>
+        <tr><td>NOVEDAD_RELACION</td><td>QSAM</td><td>CSV/JSON ingesta</td><td>~77/batch</td><td>Cambiar formato a CSV con headers</td></tr>
+    </table>
+    </div>
+
+    <div class="warn">
+        <strong>Duplicación VSAM ↔ DB2:</strong> El sistema actual mantiene datos duplicados entre archivos VSAM (acceso online CICS) y tablas DB2 (acceso batch). La migración debe <strong>unificar</strong> ambas fuentes en PostgreSQL, eliminando la redundancia. Se define PostgreSQL como única fuente de verdad.
+    </div>
+</section>
+
+<!-- ═══════ 2. ESTRATEGIA TÉCNICA ═══════ -->
+<section id="estrategia">
+    <h2><span class="icon">&#9881;</span> 2. Estrategia Técnica</h2>
+
+    <h3>2.1 Arquitectura de Microservicios Propuesta</h3>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Agrupación de Programas COBOL → Microservicios Java</div>
+        <svg viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif">
+            <!-- MS 1: Contract Service -->
+            <rect x="20" y="20" width="225" height="380" rx="12" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+            <rect x="20" y="20" width="225" height="38" rx="12" fill="#1565c0"/>
+            <rect x="20" y="46" width="225" height="12" fill="#1565c0"/>
+            <text x="132" y="45" text-anchor="middle" fill="white" font-size="12" font-weight="700">contract-service</text>
+
+            <rect x="35" y="70" width="195" height="28" rx="5" fill="#1976d2"/><text x="132" y="89" text-anchor="middle" fill="white" font-size="10">PCSAX554 → create()</text>
+            <rect x="35" y="104" width="195" height="28" rx="5" fill="#1976d2"/><text x="132" y="123" text-anchor="middle" fill="white" font-size="10">PCSAX654 → cancel()</text>
+            <rect x="35" y="138" width="195" height="28" rx="5" fill="#1976d2"/><text x="132" y="157" text-anchor="middle" fill="white" font-size="10">PCSAX754 → updateAccount()</text>
+            <rect x="35" y="172" width="195" height="28" rx="5" fill="#1976d2"/><text x="132" y="191" text-anchor="middle" fill="white" font-size="10">PCSAUT54 → updateAuthorized()</text>
+            <rect x="35" y="206" width="195" height="28" rx="5" fill="#1976d2"/><text x="132" y="225" text-anchor="middle" fill="white" font-size="10">PCSAXT54 → modifyCommission()</text>
+            <rect x="35" y="246" width="195" height="28" rx="5" fill="#c62828"/><text x="132" y="265" text-anchor="middle" fill="white" font-size="10">CSABMDB2 → ContractBulkJob</text>
+            <rect x="35" y="280" width="195" height="28" rx="5" fill="#c62828"/><text x="132" y="299" text-anchor="middle" fill="white" font-size="10">CSRELDOC* → ContractReportJob</text>
+
+            <text x="132" y="330" text-anchor="middle" font-size="9" fill="#333" font-weight="600">Tablas: contracts,</text>
+            <text x="132" y="344" text-anchor="middle" font-size="9" fill="#333">contract_cancellations</text>
+            <text x="132" y="365" text-anchor="middle" font-size="9" fill="#1565c0" font-weight="600">5 prog. COBOL online</text>
+            <text x="132" y="380" text-anchor="middle" font-size="9" fill="#c62828" font-weight="600">+ 4 prog. batch → 2 jobs</text>
+
+            <!-- MS 2: SafeBox Service -->
+            <rect x="260" y="20" width="225" height="380" rx="12" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+            <rect x="260" y="20" width="225" height="38" rx="12" fill="#2e7d32"/>
+            <rect x="260" y="46" width="225" height="12" fill="#2e7d32"/>
+            <text x="372" y="45" text-anchor="middle" fill="white" font-size="12" font-weight="700">safebox-service</text>
+
+            <rect x="275" y="70" width="195" height="28" rx="5" fill="#388e3c"/><text x="372" y="89" text-anchor="middle" fill="white" font-size="10">PCSACT54 → CRUD cajas</text>
+            <rect x="275" y="104" width="195" height="28" rx="5" fill="#388e3c"/><text x="372" y="123" text-anchor="middle" fill="white" font-size="10">PCSAC254 → list/query cajas</text>
+            <rect x="275" y="144" width="195" height="28" rx="5" fill="#c62828"/><text x="372" y="163" text-anchor="middle" fill="white" font-size="10">CSLISCOS → SafeBoxReportJob</text>
+
+            <text x="372" y="200" text-anchor="middle" font-size="9" fill="#333" font-weight="600">Tablas: safe_boxes,</text>
+            <text x="372" y="214" text-anchor="middle" font-size="9" fill="#333">box_types</text>
+            <text x="372" y="240" text-anchor="middle" font-size="9" fill="#2e7d32" font-weight="600">2 prog. COBOL online</text>
+            <text x="372" y="255" text-anchor="middle" font-size="9" fill="#c62828" font-weight="600">+ 2 prog. batch → 1 job</text>
+
+            <!-- MS 3: Visit Service -->
+            <rect x="500" y="20" width="225" height="380" rx="12" fill="#e0f2f1" stroke="#00695c" stroke-width="2"/>
+            <rect x="500" y="20" width="225" height="38" rx="12" fill="#00695c"/>
+            <rect x="500" y="46" width="225" height="12" fill="#00695c"/>
+            <text x="612" y="45" text-anchor="middle" fill="white" font-size="12" font-weight="700">visit-service</text>
+
+            <rect x="515" y="70" width="195" height="28" rx="5" fill="#00897b"/><text x="612" y="89" text-anchor="middle" fill="white" font-size="10">PCSVIS54 → search/query</text>
+            <rect x="515" y="104" width="195" height="28" rx="5" fill="#c62828"/><text x="612" y="123" text-anchor="middle" fill="white" font-size="10">CSVISDB2 → VisitBulkJob</text>
+
+            <text x="612" y="170" text-anchor="middle" font-size="9" fill="#333" font-weight="600">Tabla: visits</text>
+            <text x="612" y="200" text-anchor="middle" font-size="9" fill="#00695c" font-weight="600">1 prog. COBOL online</text>
+            <text x="612" y="215" text-anchor="middle" font-size="9" fill="#c62828" font-weight="600">+ 1 prog. batch → 1 job</text>
+
+            <!-- MS 4: Commission Service -->
+            <rect x="740" y="20" width="205" height="380" rx="12" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+            <rect x="740" y="20" width="205" height="38" rx="12" fill="#e65100"/>
+            <rect x="740" y="46" width="205" height="12" fill="#e65100"/>
+            <text x="842" y="45" text-anchor="middle" fill="white" font-size="12" font-weight="700">commission-service</text>
+
+            <rect x="755" y="70" width="175" height="28" rx="5" fill="#c62828"/><text x="842" y="89" text-anchor="middle" fill="white" font-size="10">CSLIQDB2 → LiquidationJob</text>
+
+            <text x="842" y="130" text-anchor="middle" font-size="9" fill="#333" font-weight="600">Lee: contracts, box_types</text>
+            <text x="842" y="144" text-anchor="middle" font-size="9" fill="#333">Escribe: liquidaciones</text>
+            <text x="842" y="170" text-anchor="middle" font-size="9" fill="#e65100" font-weight="600">1 prog. batch → 1 job</text>
+            <text x="842" y="185" text-anchor="middle" font-size="9" fill="#333">Genera archivo débito</text>
+            <text x="842" y="200" text-anchor="middle" font-size="9" fill="#333">+ reporte PDF</text>
+        </svg>
+    </div>
+
+    <h3>2.2 Decisiones de Diseño</h3>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Lógica a Migrar Directamente</div>
+            <ul>
+                <li>Validaciones de tipo documento (DU/PA/PE)</li>
+                <li>Validación de caja libre/ocupada</li>
+                <li>Cálculo de comisión neta con bonificación</li>
+                <li>ABMC completo de relaciones (contratos)</li>
+                <li>Registro de entrada/salida de visitas</li>
+                <li>Procesamiento de archivo de novedades</li>
+            </ul>
+        </div>
+        <div class="card green">
+            <div class="card-title">Lógica a Simplificar</div>
+            <ul>
+                <li>Control de pantalla multi-paso (WS-PASO-PANTALLA) → formularios web con validación frontend</li>
+                <li>Navegación por teclas PF → routing SPA + botones</li>
+                <li>Paginación manual BMS (20 registros/pantalla) → paginación server-side estándar</li>
+                <li>COMMAREA entre programas → DTOs + service layer</li>
+                <li>File Status checks → excepciones Java</li>
+            </ul>
+        </div>
+        <div class="card orange">
+            <div class="card-title">Procesos Batch → Spring Batch</div>
+            <ul>
+                <li><strong>Patrón:</strong> ItemReader → ItemProcessor → ItemWriter</li>
+                <li><strong>Novedades:</strong> FlatFileItemReader (CSV) → ValidatingProcessor → JPA Writer</li>
+                <li><strong>Listados:</strong> JpaPagingItemReader → Formatter → FlatFileItemWriter (CSV/PDF)</li>
+                <li><strong>Liquidación:</strong> Multi-source reader → ComisionCalculator → Multi-output writer</li>
+                <li><strong>Scheduling:</strong> Quartz Scheduler reemplaza Control-M / JES2</li>
+            </ul>
+        </div>
+        <div class="card purple">
+            <div class="card-title">APIs REST a Exponer</div>
+            <div class="code-block">
+<span class="cm">// Contract Service</span>
+<span class="kw">POST</span>   /api/v1/contracts              <span class="cm">← Alta relación</span>
+<span class="kw">DELETE</span> /api/v1/contracts/{id}          <span class="cm">← Baja relación</span>
+<span class="kw">PATCH</span>  /api/v1/contracts/{id}/account   <span class="cm">← Modif. cuenta</span>
+<span class="kw">PATCH</span>  /api/v1/contracts/{id}/authorized<span class="cm">← Modif. autorizado</span>
+<span class="kw">PATCH</span>  /api/v1/contracts/{id}/commission<span class="cm">← Modif. comisión</span>
+<span class="kw">GET</span>    /api/v1/contracts?doc={}&box={}  <span class="cm">← Consulta</span>
+
+<span class="cm">// SafeBox Service</span>
+<span class="kw">GET</span>    /api/v1/safeboxes               <span class="cm">← Listado cajas</span>
+<span class="kw">GET</span>    /api/v1/safeboxes?status=FREE   <span class="cm">← Cajas libres</span>
+<span class="kw">POST</span>   /api/v1/safeboxes               <span class="cm">← Alta caja</span>
+<span class="kw">PUT</span>    /api/v1/safeboxes/{id}          <span class="cm">← Modif. caja</span>
+
+<span class="cm">// Visit Service</span>
+<span class="kw">GET</span>    /api/v1/visits?box={}&date={}   <span class="cm">← Consulta visitas</span>
+<span class="kw">POST</span>   /api/v1/visits                  <span class="cm">← Registro entrada</span>
+<span class="kw">PATCH</span>  /api/v1/visits/{id}/checkout     <span class="cm">← Registro salida</span>
+
+<span class="cm">// Batch Trigger</span>
+<span class="kw">POST</span>   /api/v1/jobs/contracts/bulk      <span class="cm">← Dispara batch</span>
+<span class="kw">POST</span>   /api/v1/jobs/commissions/run     <span class="cm">← Dispara liquidación</span>
+<span class="kw">GET</span>    /api/v1/jobs/{id}/status         <span class="cm">← Estado del job</span>
+            </div>
+        </div>
+    </div>
+
+    <h3>2.3 Wrappers Legacy Temporales</h3>
+    <div class="card amber">
+        <div class="card-title">Dependencias a Mantener Temporalmente</div>
+        <div class="table-wrap">
+        <table>
+            <tr><th>Dependencia</th><th>Wrapper</th><th>Motivo</th><th>Fecha Retiro</th></tr>
+            <tr><td>VSAM PERSONA</td><td>PersonaLegacyAdapter (REST → CICS LINK)</td><td>Personas se gestiona en otro sistema mainframe</td><td>Fase 4 (cuando Personas migre)</td></tr>
+            <tr><td>DB2 DB9G</td><td>Dual-write durante corrida paralela</td><td>Mantener datos en DB2 + PostgreSQL simultáneamente</td><td>Post-cutover</td></tr>
+            <tr><td>Archivos QSAM novedades</td><td>CSVNovedadAdapter (lee formato legacy)</td><td>Otros sistemas aún generan archivos en formato fijo 80 bytes</td><td>Fase 3 (cuando upstream migre)</td></tr>
+        </table>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ 3. DATOS Y PERFORMANCE ═══════ -->
+<section id="datos">
+    <h2><span class="icon">&#128202;</span> 3. Datos y Performance</h2>
+
+    <h3>3.1 Estrategia de Migración de Datos</h3>
+    <div class="flow-steps">
+        <div class="flow-step" style="border-color:var(--primary);"><span class="step-num">Paso 1</span>Export DB2<br>→ CSV (UTF-8)</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--green);"><span class="step-num">Paso 2</span>Conversión<br>EBCDIC → UTF-8</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--orange);"><span class="step-num">Paso 3</span>Dedup VSAM ↔ DB2<br>Unificar registros</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--purple);"><span class="step-num">Paso 4</span>Transform + Load<br>→ PostgreSQL</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--accent);"><span class="step-num">Paso 5</span>Validación<br>conteo + hash</div>
+    </div>
+
+    <h3>3.2 Manejo de Encoding y Tipos de Archivo</h3>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Conversión de Encoding</div>
+            <div class="table-wrap">
+            <table>
+                <tr><th>Elemento</th><th>Origen</th><th>Destino</th></tr>
+                <tr><td>Campos CHAR DB2</td><td>EBCDIC (CCSID 1047)</td><td>UTF-8</td></tr>
+                <tr><td>Campos DECIMAL DB2</td><td>COMP-3 (packed decimal)</td><td>BigDecimal / Long</td></tr>
+                <tr><td>Campos DATE DB2</td><td>DATE (ISO)</td><td>LocalDate</td></tr>
+                <tr><td>Campos TIMESTAMP</td><td>TIMESTAMP</td><td>Instant / ZonedDateTime</td></tr>
+                <tr><td>Archivos VSAM</td><td>EBCDIC fijo 80/160 bytes</td><td>N/A (se unifica en DB)</td></tr>
+                <tr><td>Novedades QSAM</td><td>FB 80 bytes EBCDIC</td><td>CSV UTF-8 con headers</td></tr>
+                <tr><td>Listados salida</td><td>FB 133 bytes (SYSOUT)</td><td>PDF / Excel / CSV</td></tr>
+            </table>
+            </div>
+        </div>
+        <div class="card green">
+            <div class="card-title">Mapeo de Tipos COBOL → Java</div>
+            <div class="table-wrap">
+            <table>
+                <tr><th>COBOL PIC</th><th>DB2 Type</th><th>Java Type</th><th>JPA</th></tr>
+                <tr><td>X(n)</td><td>CHAR(n)</td><td>String</td><td>@Column(length=n)</td></tr>
+                <tr><td>9(n)</td><td>DECIMAL(n,0)</td><td>Long / Integer</td><td>@Column</td></tr>
+                <tr><td>S9(n)V9(2) COMP-3</td><td>DECIMAL(n,2)</td><td>BigDecimal</td><td>@Column(precision,scale)</td></tr>
+                <tr><td>DATE</td><td>DATE</td><td>LocalDate</td><td>@Column</td></tr>
+                <tr><td>TIME</td><td>TIME</td><td>LocalTime</td><td>@Column</td></tr>
+                <tr><td>TIMESTAMP</td><td>TIMESTAMP</td><td>Instant</td><td>@Column</td></tr>
+            </table>
+            </div>
+        </div>
+    </div>
+
+    <h3>3.3 Modelo de Datos PostgreSQL Destino</h3>
+    <div class="code-block">
+<span class="cm">-- Tabla: safe_boxes (reemplaza CSMAES + MAECAJA VSAM)</span>
+<span class="kw">CREATE TABLE</span> <span class="ty">safe_boxes</span> (
+    id           <span class="ty">SERIAL PRIMARY KEY</span>,
+    box_number   <span class="ty">SMALLINT NOT NULL UNIQUE</span>,    <span class="cm">-- CS_NRO_CAJA (001-999)</span>
+    box_type     <span class="ty">VARCHAR(3) NOT NULL</span>,         <span class="cm">-- SMA/MED/LAR/HIP</span>
+    is_active    <span class="ty">BOOLEAN DEFAULT TRUE</span>,
+    key_id       <span class="ty">VARCHAR(5)</span>,
+    created_at   <span class="ty">TIMESTAMPTZ DEFAULT NOW()</span>,
+    updated_at   <span class="ty">TIMESTAMPTZ DEFAULT NOW()</span>
+);
+
+<span class="cm">-- Tabla: box_types (reemplaza CSOBSERV)</span>
+<span class="kw">CREATE TABLE</span> <span class="ty">box_types</span> (
+    code         <span class="ty">VARCHAR(3) PRIMARY KEY</span>,     <span class="cm">-- SMA/MED/LAR/HIP</span>
+    width_cm     <span class="ty">SMALLINT</span>,
+    height_cm    <span class="ty">SMALLINT</span>,
+    depth_cm     <span class="ty">SMALLINT</span>,
+    commission   <span class="ty">NUMERIC(11,2) NOT NULL</span>,     <span class="cm">-- CS_COMI</span>
+    insurance    <span class="ty">NUMERIC(11,2) NOT NULL</span>,
+    key_cost     <span class="ty">NUMERIC(11,2)</span>,
+    location_from <span class="ty">SMALLINT</span>,
+    location_to   <span class="ty">SMALLINT</span>
+);
+
+<span class="cm">-- Tabla: contracts (reemplaza CSALTER + RELACCS VSAM)</span>
+<span class="kw">CREATE TABLE</span> <span class="ty">contracts</span> (
+    id              <span class="ty">BIGSERIAL PRIMARY KEY</span>,
+    doc_type        <span class="ty">VARCHAR(2) NOT NULL</span>,     <span class="cm">-- DU/PA/PE</span>
+    doc_number      <span class="ty">BIGINT NOT NULL</span>,
+    box_id          <span class="ty">INTEGER REFERENCES safe_boxes(id)</span>,
+    account_type    <span class="ty">SMALLINT</span>,
+    account_number  <span class="ty">INTEGER</span>,
+    auth_doc_type   <span class="ty">VARCHAR(2)</span>,
+    auth_doc_number <span class="ty">BIGINT</span>,
+    commission_discount_pct <span class="ty">SMALLINT DEFAULT 0</span>, <span class="cm">-- 0-100</span>
+    start_date      <span class="ty">DATE NOT NULL</span>,
+    status          <span class="ty">VARCHAR(10) DEFAULT 'ACTIVE'</span>,
+    created_at      <span class="ty">TIMESTAMPTZ DEFAULT NOW()</span>,
+    updated_at      <span class="ty">TIMESTAMPTZ DEFAULT NOW()</span>,
+    <span class="kw">UNIQUE</span>(doc_type, doc_number, box_id)
+);
+
+<span class="cm">-- Tabla: contract_cancellations (reemplaza CSBAJAS)</span>
+<span class="kw">CREATE TABLE</span> <span class="ty">contract_cancellations</span> (
+    id              <span class="ty">BIGSERIAL PRIMARY KEY</span>,
+    contract_id     <span class="ty">BIGINT REFERENCES contracts(id)</span>,
+    cancellation_date <span class="ty">DATE NOT NULL</span>,
+    <span class="cm">-- snapshot de datos al momento de la baja:</span>
+    doc_type        <span class="ty">VARCHAR(2)</span>,
+    doc_number      <span class="ty">BIGINT</span>,
+    box_number      <span class="ty">SMALLINT</span>,
+    account_type    <span class="ty">SMALLINT</span>,
+    account_number  <span class="ty">INTEGER</span>,
+    auth_doc_type   <span class="ty">VARCHAR(2)</span>,
+    auth_doc_number <span class="ty">BIGINT</span>,
+    commission_discount_pct <span class="ty">SMALLINT</span>,
+    original_start_date <span class="ty">DATE</span>,
+    created_at      <span class="ty">TIMESTAMPTZ DEFAULT NOW()</span>
+);
+
+<span class="cm">-- Tabla: visits (reemplaza CSATENC)</span>
+<span class="kw">CREATE TABLE</span> <span class="ty">visits</span> (
+    id              <span class="ty">BIGSERIAL PRIMARY KEY</span>,
+    box_id          <span class="ty">INTEGER REFERENCES safe_boxes(id)</span>,
+    visit_date      <span class="ty">DATE NOT NULL</span>,
+    entry_time      <span class="ty">TIME NOT NULL</span>,
+    exit_time       <span class="ty">TIME</span>,
+    doc_type        <span class="ty">VARCHAR(2)</span>,
+    doc_number      <span class="ty">BIGINT</span>,
+    visitor_role    <span class="ty">CHAR(1)</span>,               <span class="cm">-- T=Titular, A=Autorizado</span>
+    created_at      <span class="ty">TIMESTAMPTZ DEFAULT NOW()</span>,
+    <span class="kw">UNIQUE</span>(box_id, visit_date, entry_time)
+);
+
+<span class="cm">-- Índices para performance</span>
+<span class="kw">CREATE INDEX</span> idx_contracts_doc <span class="kw">ON</span> contracts(doc_type, doc_number);
+<span class="kw">CREATE INDEX</span> idx_contracts_box <span class="kw">ON</span> contracts(box_id) <span class="kw">WHERE</span> status = 'ACTIVE';
+<span class="kw">CREATE INDEX</span> idx_visits_box_date <span class="kw">ON</span> visits(box_id, visit_date);
+<span class="kw">CREATE INDEX</span> idx_visits_doc <span class="kw">ON</span> visits(doc_type, doc_number);
+    </div>
+
+    <h3>3.4 Performance y Volúmenes</h3>
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Estimaciones de Volumen</div>
+            <div class="table-wrap">
+            <table>
+                <tr><th>Concepto</th><th>Volumen</th><th>Frecuencia</th></tr>
+                <tr><td>Cajas físicas</td><td>~999 registros</td><td>Casi estático</td></tr>
+                <tr><td>Contratos activos</td><td>~500 - 5,000</td><td>Baja rotación</td></tr>
+                <tr><td>Visitas/mes</td><td>~1,000 - 10,000</td><td>Diario</td></tr>
+                <tr><td>Novedades/batch</td><td>~50 - 200 registros</td><td>Diario/semanal</td></tr>
+                <tr><td>Liquidaciones</td><td>1 corrida mensual</td><td>Mensual</td></tr>
+            </table>
+            </div>
+        </div>
+        <div class="card green">
+            <div class="card-title">Optimización de Performance</div>
+            <ul>
+                <li><strong>Batch:</strong> Spring Batch con chunk-size=100, commit-interval configurable</li>
+                <li><strong>Índices:</strong> Compuestos en (doc_type, doc_number) y (box_id, visit_date)</li>
+                <li><strong>Connection pool:</strong> HikariCP con min=5, max=20</li>
+                <li><strong>Caché:</strong> Caffeine para box_types (4 registros, raramente cambia)</li>
+                <li><strong>Particionamiento:</strong> No necesario por volumen actual. Si visits crece >1M, particionar por visit_date (yearly)</li>
+                <li><strong>Sequencial → DB:</strong> Los archivos VSAM con acceso secuencial se reemplazan por queries con cursor / paginación server-side</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ 4. INTEGRACIONES ═══════ -->
+<section id="integraciones">
+    <h2><span class="icon">&#128279;</span> 4. Integraciones</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Mapa de Integraciones del Sistema Migrado</div>
+        <svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif">
+            <!-- Central -->
+            <rect x="310" y="140" width="280" height="90" rx="16" fill="#0d47a1" stroke="#0a3680" stroke-width="2"/>
+            <text x="450" y="175" text-anchor="middle" fill="white" font-size="15" font-weight="800">Sistema Cajas Java</text>
+            <text x="450" y="198" text-anchor="middle" fill="#90caf9" font-size="11">Spring Boot + Spring Batch</text>
+
+            <!-- Personas -->
+            <rect x="30" y="20" width="180" height="55" rx="10" fill="#e65100"/><text x="120" y="45" text-anchor="middle" fill="white" font-size="11" font-weight="600">API Personas</text><text x="120" y="62" text-anchor="middle" fill="#ffe0b2" font-size="9">REST / Legacy Wrapper</text>
+            <line x1="210" y1="48" x2="320" y2="165" stroke="#e65100" stroke-width="2" marker-end="url(#intArr)"/>
+            <text x="252" y="96" font-size="9" fill="#e65100" font-weight="600">Validar titular</text>
+
+            <!-- Cuentas / Altair -->
+            <rect x="30" y="110" width="180" height="55" rx="10" fill="#6a1b9a"/><text x="120" y="135" text-anchor="middle" fill="white" font-size="11" font-weight="600">Cuentas / Altair</text><text x="120" y="152" text-anchor="middle" fill="#e1bee7" font-size="9">API REST</text>
+            <line x1="210" y1="138" x2="310" y2="170" stroke="#6a1b9a" stroke-width="2" marker-end="url(#intArr2)"/>
+            <text x="252" y="148" font-size="9" fill="#6a1b9a" font-weight="600">Validar cuenta</text>
+
+            <!-- Tarjetas -->
+            <rect x="30" y="200" width="180" height="55" rx="10" fill="#00695c"/><text x="120" y="225" text-anchor="middle" fill="white" font-size="11" font-weight="600">Sistema Tarjetas</text><text x="120" y="242" text-anchor="middle" fill="#b2dfdb" font-size="9">API REST</text>
+            <line x1="210" y1="228" x2="310" y2="200" stroke="#00695c" stroke-width="2" marker-end="url(#intArr3)"/>
+
+            <!-- Contabilidad -->
+            <rect x="30" y="310" width="180" height="55" rx="10" fill="#37474f"/><text x="120" y="335" text-anchor="middle" fill="white" font-size="11" font-weight="600">Contabilidad</text><text x="120" y="352" text-anchor="middle" fill="#b0bec5" font-size="9">Asientos automáticos</text>
+            <line x1="210" y1="338" x2="340" y2="230" stroke="#37474f" stroke-width="2" marker-end="url(#intArr4)"/>
+
+            <!-- SICORE -->
+            <rect x="690" y="20" width="180" height="55" rx="10" fill="#c62828"/><text x="780" y="45" text-anchor="middle" fill="white" font-size="11" font-weight="600">Impuestos / SICORE</text><text x="780" y="62" text-anchor="middle" fill="#ffcdd2" font-size="9">Archivo de retenciones</text>
+            <line x1="580" y1="155" x2="690" y2="55" stroke="#c62828" stroke-width="2" marker-end="url(#intArr5)"/>
+
+            <!-- Data Lake -->
+            <rect x="690" y="110" width="180" height="55" rx="10" fill="#1565c0"/><text x="780" y="135" text-anchor="middle" fill="white" font-size="11" font-weight="600">Data Lake</text><text x="780" y="152" text-anchor="middle" fill="#bbdefb" font-size="9">Kafka / CDC</text>
+            <line x1="590" y1="170" x2="690" y2="140" stroke="#1565c0" stroke-width="2" marker-end="url(#intArr6)"/>
+            <text x="640" y="148" font-size="9" fill="#1565c0" font-weight="600">Eventos</text>
+
+            <!-- FTP/MQ -->
+            <rect x="690" y="200" width="180" height="55" rx="10" fill="#f57f17"/><text x="780" y="225" text-anchor="middle" fill="white" font-size="11" font-weight="600">FTP / MQ</text><text x="780" y="242" text-anchor="middle" fill="#fff9c4" font-size="9">Archivos entrada/salida</text>
+            <line x1="590" y1="200" x2="690" y2="220" stroke="#f57f17" stroke-width="2" marker-end="url(#intArr7)"/>
+
+            <!-- Scheduler -->
+            <rect x="690" y="310" width="180" height="55" rx="10" fill="#2e7d32"/><text x="780" y="335" text-anchor="middle" fill="white" font-size="11" font-weight="600">Quartz / Control-M</text><text x="780" y="352" text-anchor="middle" fill="#c8e6c9" font-size="9">Orquestación batch</text>
+            <line x1="560" y1="230" x2="690" y2="330" stroke="#2e7d32" stroke-width="2" marker-end="url(#intArr8)"/>
+
+            <defs>
+                <marker id="intArr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e65100"/></marker>
+                <marker id="intArr2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6a1b9a"/></marker>
+                <marker id="intArr3" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00695c"/></marker>
+                <marker id="intArr4" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#37474f"/></marker>
+                <marker id="intArr5" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c62828"/></marker>
+                <marker id="intArr6" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1565c0"/></marker>
+                <marker id="intArr7" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f57f17"/></marker>
+                <marker id="intArr8" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2e7d32"/></marker>
+            </defs>
+        </svg>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+        <tr><th>Sistema</th><th>Protocolo Actual</th><th>Protocolo Destino</th><th>Dirección</th><th>Notas</th></tr>
+        <tr><td><strong>Personas</strong></td><td>VSAM KSDS (CICS READ)</td><td>REST API (o wrapper legacy)</td><td>Cajas → Personas</td><td>Validar existencia de titular y autorizado. Si Personas no tiene API, crear wrapper CICS-to-REST temporal.</td></tr>
+        <tr><td><strong>Cuentas / Altair</strong></td><td>No explícito en código</td><td>REST API</td><td>Cajas → Cuentas</td><td>Validar existencia de cuenta bancaria en alta y modificación de contrato.</td></tr>
+        <tr><td><strong>Tarjetas</strong></td><td>N/A</td><td>REST API (futuro)</td><td>Bidireccional</td><td>Posible integración futura para débito de comisiones en tarjeta.</td></tr>
+        <tr><td><strong>Impuestos / SICORE</strong></td><td>Archivo plano</td><td>CSV/XML + SFTP</td><td>Cajas → AFIP</td><td>Generar archivo de retenciones desde liquidación de comisiones.</td></tr>
+        <tr><td><strong>Contabilidad</strong></td><td>Asiento contable batch</td><td>Evento Kafka / API</td><td>Cajas → Contab.</td><td>Publicar eventos de liquidación para asientos automáticos.</td></tr>
+        <tr><td><strong>Data Lake</strong></td><td>FTP archivos</td><td>Kafka CDC / API push</td><td>Cajas → Data Lake</td><td>Change Data Capture sobre tablas de contratos y visitas.</td></tr>
+        <tr><td><strong>FTP / MQ</strong></td><td>QSAM novedades (FTP in)</td><td>SFTP + MQ (o Kafka)</td><td>Bidireccional</td><td>Recepción de novedades y envío de listados/liquidaciones.</td></tr>
+        <tr><td><strong>Scheduler</strong></td><td>JES2 + Control-M</td><td>Quartz Scheduler (embebido) o Control-M adapter</td><td>→ Batch jobs</td><td>Mantener Control-M si el banco ya lo usa, con adapter REST para disparar Spring Batch.</td></tr>
+    </table>
+    </div>
+</section>
+
+<!-- ═══════ 5. VALIDACIÓN ═══════ -->
+<section id="validacion">
+    <h2><span class="icon">&#9989;</span> 5. Validación y Corrida Paralela</h2>
+
+    <h3>5.1 Estrategia de Corrida Paralela</h3>
+    <div class="card">
+        <div class="card-title">Principio: Dual-Run con Comparación Automática</div>
+        <p>Durante la fase de validación, ambos sistemas (COBOL y Java) procesan los <strong>mismos inputs</strong> y se comparan automáticamente las salidas. El sistema COBOL sigue siendo el sistema de registro hasta que la equivalencia funcional sea aprobada.</p>
+    </div>
+
+    <div class="flow-steps">
+        <div class="flow-step" style="border-color:var(--primary);"><span class="step-num">Input</span>Archivo de<br>Novedades</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--accent); background:#fce4ec;"><span class="step-num">Sistema A</span>COBOL/Mainframe<br>(sistema de registro)</div>
+        <div class="flow-arrow">&#10132;</div>
+        <div class="flow-step" style="border-color:var(--green); background: #e8f5e9;"><span class="step-num">Comparador</span>Diff automatizado<br>registro a registro</div>
+        <div class="flow-arrow">&#10140;</div>
+        <div class="flow-step" style="border-color:var(--primary); background:#e3f2fd;"><span class="step-num">Sistema B</span>Java/Spring<br>(sistema nuevo)</div>
+    </div>
+
+    <h3>5.2 Criterios de Comparación</h3>
+    <div class="grid-2">
+        <div class="card green">
+            <div class="card-title">Comparación de Archivos de Salida</div>
+            <ul>
+                <li><strong>Conteo de registros:</strong> salida COBOL vs salida Java (debe ser idéntico)</li>
+                <li><strong>Hash por registro:</strong> SHA-256 de cada línea de salida (normalizada)</li>
+                <li><strong>Tolerancia numérica:</strong> ±0.01 para importes (diferencias de redondeo COMP-3 vs BigDecimal)</li>
+                <li><strong>Normalización:</strong> eliminar trailing spaces, normalizar fechas a ISO-8601</li>
+                <li><strong>Diff tool:</strong> script automático que genera reporte de diferencias con contexto</li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-title">Criterios de Aceptación</div>
+            <ul>
+                <li><strong>100%</strong> de registros OK/NOK con mismo resultado que COBOL</li>
+                <li><strong>100%</strong> de cálculos de comisión dentro de tolerancia ±0.01</li>
+                <li><strong>100%</strong> de validaciones rechazando los mismos registros con mismo código de error</li>
+                <li><strong>Performance:</strong> job batch Java completa en ≤ 120% del tiempo del job COBOL</li>
+                <li><strong>3 corridas paralelas consecutivas sin diferencias</strong> para aprobar cutover</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3>5.3 Estrategia de Testing</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Nivel</th><th>Herramienta</th><th>Alcance</th><th>Cobertura Objetivo</th></tr>
+        <tr><td><span class="badge badge-green">Unitarias</span></td><td>JUnit 5 + Mockito</td><td>Lógica de negocio: validaciones, cálculos de comisión, parsing de novedades</td><td>>90% en service layer</td></tr>
+        <tr><td><span class="badge badge-blue">Integración</span></td><td>Spring Boot Test + Testcontainers</td><td>Repositorios JPA, Spring Batch jobs end-to-end con PostgreSQL real</td><td>>80%</td></tr>
+        <tr><td><span class="badge badge-orange">Contrato API</span></td><td>Spring Cloud Contract / Pact</td><td>Verificar que la API REST cumple el contrato definido (OpenAPI)</td><td>100% endpoints</td></tr>
+        <tr><td><span class="badge badge-red">Regresión</span></td><td>Corrida paralela automatizada</td><td>Comparación automática COBOL vs Java con datos reales anonimizados</td><td>100%</td></tr>
+        <tr><td><span class="badge badge-purple">Performance</span></td><td>JMeter / Gatling</td><td>Batch: throughput de novedades. Online: latencia p99 de API</td><td>≤120% tiempo COBOL</td></tr>
+        <tr><td><span class="badge badge-teal">UAT</span></td><td>Manual + casos de prueba</td><td>Validación funcional por usuarios de negocio</td><td>100% casos críticos</td></tr>
+    </table>
+    </div>
+
+    <h3>5.4 Manejo de Diferencias</h3>
+    <div class="warn">
+        <strong>Diferencias esperadas y aceptables:</strong>
+        <ul style="margin-top:8px;">
+            <li>Timestamps de auditoría (diferente momento de ejecución)</li>
+            <li>Redondeo decimal: COMP-3 trunca, BigDecimal redondea (HALF_UP) — diferencia ≤ 0.01</li>
+            <li>Orden de registros cuando el ORDER BY original no es determinístico</li>
+            <li>Formato de fecha en listados: DD/MM/YYYY → ISO 8601 (se normaliza antes de comparar)</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ═══════ 6. RIESGOS ═══════ -->
+<section id="riesgos">
+    <h2><span class="icon">&#9888;</span> 6. Análisis de Riesgos</h2>
+
+    <div class="table-wrap">
+    <table>
+        <tr><th>ID</th><th>Categoría</th><th>Riesgo</th><th>Impacto</th><th>Prob.</th><th>Mitigación</th></tr>
+        <tr>
+            <td>R1</td><td><span class="badge badge-red">Datos</span></td>
+            <td>Inconsistencia VSAM ↔ DB2: los datos online (VSAM) y batch (DB2) pueden estar desincronizados</td>
+            <td class="risk-high">Alto</td><td class="risk-med">Media</td>
+            <td>Reconciliar antes de migrar. Definir VSAM o DB2 como "fuente de verdad" por tabla. Ejecutar script de comparación cruzada.</td>
+        </tr>
+        <tr>
+            <td>R2</td><td><span class="badge badge-red">Datos</span></td>
+            <td>Pérdida de datos en conversión EBCDIC → UTF-8 (caracteres especiales, ñ, acentos)</td>
+            <td class="risk-high">Alto</td><td class="risk-low">Baja</td>
+            <td>Usar CCSID 1047 → UTF-8 con mapeo explícito. Validar post-conversión con conteo y sampling.</td>
+        </tr>
+        <tr>
+            <td>R3</td><td><span class="badge badge-orange">Performance</span></td>
+            <td>Batch de liquidación Java más lento que COBOL por overhead de JPA/Hibernate</td>
+            <td class="risk-med">Medio</td><td class="risk-med">Media</td>
+            <td>Usar JDBC batch inserts para liquidación (bypass Hibernate). Chunk-size tuning. Benchmark temprano en Fase 2.</td>
+        </tr>
+        <tr>
+            <td>R4</td><td><span class="badge badge-purple">Técnico</span></td>
+            <td>Lógica COBOL ambigua o no documentada (validaciones ocultas en parágrafos)</td>
+            <td class="risk-med">Medio</td><td class="risk-high">Alta</td>
+            <td>Review exhaustivo de cada PERFORM en COBOL. Unit tests que replican el comportamiento exacto. Corrida paralela como red de seguridad.</td>
+        </tr>
+        <tr>
+            <td>R5</td><td><span class="badge badge-blue">Integración</span></td>
+            <td>API de Personas no disponible: si el sistema de Personas no tiene API REST</td>
+            <td class="risk-high">Alto</td><td class="risk-med">Media</td>
+            <td>Desarrollar wrapper CICS-to-REST temporal. Planificar migración de Personas como prerequisito o fase paralela.</td>
+        </tr>
+        <tr>
+            <td>R6</td><td><span class="badge badge-teal">Operativo</span></td>
+            <td>Downtime durante cutover afecta operación de sucursales</td>
+            <td class="risk-high">Alto</td><td class="risk-low">Baja</td>
+            <td>Cutover en fin de semana no hábil. Ventana de 48hs. Rollback plan testeado. Comunicación previa a sucursales.</td>
+        </tr>
+        <tr>
+            <td>R7</td><td><span class="badge badge-orange">Performance</span></td>
+            <td>Archivos de novedades con volumen inesperadamente alto</td>
+            <td class="risk-med">Medio</td><td class="risk-low">Baja</td>
+            <td>Spring Batch con partitioned steps para paralelismo. Monitoreo de throughput. Auto-scaling si está en cloud.</td>
+        </tr>
+        <tr>
+            <td>R8</td><td><span class="badge badge-purple">Técnico</span></td>
+            <td>Diferencias de redondeo COMP-3 vs BigDecimal en cálculos de comisión</td>
+            <td class="risk-med">Medio</td><td class="risk-high">Alta</td>
+            <td>Definir modo de redondeo explícito (HALF_UP). Tolerancia de ±0.01 en validación. Documentar y aprobar con negocio.</td>
+        </tr>
+    </table>
+    </div>
+</section>
+
+<!-- ═══════ 7. PLAN DE EJECUCIÓN ═══════ -->
+<section id="ejecucion">
+    <h2><span class="icon">&#128197;</span> 7. Plan de Ejecución</h2>
+
+    <h3>7.1 Fases del Proyecto</h3>
+    <div class="phase-timeline">
+        <div class="phase-item p1">
+            <div class="ph-title" style="color:var(--primary);">Fase 1 — Fundación y Datos <span class="badge badge-blue">Semanas 1-6</span></div>
+            <div class="ph-desc">
+                <ul>
+                    <li>Setup del proyecto Java (Spring Boot, Spring Batch, PostgreSQL, CI/CD)</li>
+                    <li>Modelo de datos PostgreSQL (DDL + migraciones Flyway)</li>
+                    <li>ETL de datos: export DB2 + VSAM → reconciliación → carga PostgreSQL</li>
+                    <li>Validación de migración de datos (conteo, hashes, sampling)</li>
+                    <li>Wrapper temporal para VSAM PERSONA (si API no existe)</li>
+                </ul>
+                <p><strong>Entregable:</strong> Base de datos migrada y validada. Proyecto Java con skeleton de servicios.</p>
+            </div>
+        </div>
+        <div class="phase-item p2">
+            <div class="ph-title" style="color:var(--green);">Fase 2 — Servicios Core (Contratos + Cajas) <span class="badge badge-green">Semanas 7-14</span></div>
+            <div class="ph-desc">
+                <ul>
+                    <li><code>contract-service</code>: API REST completa (CRUD contratos, modif. cuenta/autorizado/comisión)</li>
+                    <li><code>safebox-service</code>: API REST (CRUD cajas, consulta libre/ocupada, tipos)</li>
+                    <li><code>ContractBulkJob</code>: procesamiento masivo de novedades (Spring Batch)</li>
+                    <li><code>SafeBoxReportJob</code>: listados de cajas y comisiones</li>
+                    <li>Unit tests + integration tests con Testcontainers</li>
+                    <li>Primera corrida paralela batch (novedades) vs COBOL</li>
+                </ul>
+                <p><strong>Entregable:</strong> Servicios de contratos y cajas funcionales con corrida paralela aprobada para batch de novedades.</p>
+            </div>
+        </div>
+        <div class="phase-item p3">
+            <div class="ph-title" style="color:var(--orange);">Fase 3 — Visitas + Liquidación + Reportes <span class="badge badge-orange">Semanas 15-22</span></div>
+            <div class="ph-desc">
+                <ul>
+                    <li><code>visit-service</code>: API REST + VisitBulkJob</li>
+                    <li><code>commission-service</code>: CommissionLiquidationJob con fórmula de cálculo</li>
+                    <li><code>ContractReportJob</code>: consolidación de 3 programas de listado en 1 job parametrizable</li>
+                    <li>Generación de reportes en PDF/Excel (reemplazo de listados SYSOUT)</li>
+                    <li>Integración con scheduler (Quartz o adapter Control-M)</li>
+                    <li>Corrida paralela completa de todos los batch jobs</li>
+                </ul>
+                <p><strong>Entregable:</strong> Todos los servicios y jobs batch funcionales. 3 corridas paralelas aprobadas.</p>
+            </div>
+        </div>
+        <div class="phase-item p4">
+            <div class="ph-title" style="color:var(--accent);">Fase 4 — Frontend + Integraciones + UAT <span class="badge badge-red">Semanas 23-28</span></div>
+            <div class="ph-desc">
+                <ul>
+                    <li>Frontend SPA (reemplazo pantallas 3270)</li>
+                    <li>Integración con Personas, Cuentas/Altair, Contabilidad</li>
+                    <li>Integración Data Lake (Kafka CDC)</li>
+                    <li>Integración FTP/MQ para novedades y listados</li>
+                    <li>Testing de performance (JMeter/Gatling)</li>
+                    <li>UAT con usuarios de negocio</li>
+                    <li>Documentación operativa y runbooks</li>
+                </ul>
+                <p><strong>Entregable:</strong> Sistema completo validado por usuarios. Performance aprobada.</p>
+            </div>
+        </div>
+        <div class="phase-item p5">
+            <div class="ph-title" style="color:var(--purple);">Fase 5 — Cutover y Estabilización <span class="badge badge-purple">Semanas 29-32</span></div>
+            <div class="ph-desc">
+                <ul>
+                    <li>Ensayo de cutover en ambiente de pre-producción</li>
+                    <li>Cutover productivo (fin de semana: freeze COBOL → migración delta → switch DNS)</li>
+                    <li>Monitoreo intensivo 2 semanas post-go-live</li>
+                    <li>Descomisionamiento COBOL y VSAM (30 días post-cutover si no hay incidentes)</li>
+                    <li>Retiro de wrappers legacy</li>
+                </ul>
+                <p><strong>Entregable:</strong> Sistema Java en producción. COBOL decommissioned.</p>
+            </div>
+        </div>
+    </div>
+
+    <h3>7.2 Orden de Migración y Dependencias</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Orden</th><th>Componente</th><th>Depende de</th><th>Razón de prioridad</th></tr>
+        <tr><td>1</td><td>Modelo de datos PostgreSQL</td><td>—</td><td>Base para todo lo demás</td></tr>
+        <tr><td>2</td><td>safebox-service</td><td>Modelo de datos</td><td>Entidad simple, sin dependencias externas</td></tr>
+        <tr><td>3</td><td>contract-service (API)</td><td>safebox-service, wrapper Personas</td><td>Core del negocio</td></tr>
+        <tr><td>4</td><td>ContractBulkJob</td><td>contract-service</td><td>Proceso batch más complejo, necesita validación temprana</td></tr>
+        <tr><td>5</td><td>visit-service</td><td>contract-service</td><td>Necesita validar relación activa</td></tr>
+        <tr><td>6</td><td>commission-service</td><td>contract-service, safebox-service</td><td>Lee de contratos + tipos de caja</td></tr>
+        <tr><td>7</td><td>Reportes batch (todos)</td><td>Servicios core</td><td>Solo lectura, menor riesgo</td></tr>
+        <tr><td>8</td><td>Frontend SPA</td><td>APIs REST estables</td><td>Último: depende de APIs finales</td></tr>
+    </table>
+    </div>
+
+    <h3>7.3 Actividades Críticas Pre-Cutover</h3>
+    <div class="grid-2">
+        <div class="card red">
+            <div class="card-title">Checklist Pre-Cutover</div>
+            <ul>
+                <li>3 corridas paralelas consecutivas sin diferencias</li>
+                <li>UAT aprobado por Product Owner</li>
+                <li>Performance test: batch ≤120% tiempo COBOL</li>
+                <li>Performance test: API p99 &lt; 500ms</li>
+                <li>Runbooks operativos documentados</li>
+                <li>Rollback plan probado en pre-producción</li>
+                <li>Comunicación a sucursales completada</li>
+                <li>Backup completo de DB2 + VSAM</li>
+                <li>Monitoreo y alertas configurados (Grafana/Datadog)</li>
+                <li>Equipo de guardia definido para post-go-live</li>
+            </ul>
+        </div>
+        <div class="card green">
+            <div class="card-title">Estrategia de Rollback</div>
+            <ul>
+                <li><strong>Nivel 1 (inmediato):</strong> Switch DNS back a CICS. COBOL sigue activo durante las primeras 2 semanas.</li>
+                <li><strong>Nivel 2 (datos):</strong> Re-sync PostgreSQL → DB2 con script de reversa (probado en pre-prod).</li>
+                <li><strong>Nivel 3 (completo):</strong> Restaurar backup DB2+VSAM pre-cutover. Máximo 4hs de RPO.</li>
+                <li><strong>Criterio de activación:</strong> Cualquier incidente P1 en las primeras 48hs, o acumulación de >5 P2 en la primera semana.</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3>7.4 Dependencias entre Equipos</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Equipo</th><th>Responsabilidad</th><th>Fase</th></tr>
+        <tr><td>Equipo Cajas (Java)</td><td>Desarrollo de los 4 microservicios + batch jobs + frontend</td><td>Todas</td></tr>
+        <tr><td>DBA / Data Engineering</td><td>ETL DB2→PostgreSQL, reconciliación VSAM, tuning de índices</td><td>F1, F3</td></tr>
+        <tr><td>Equipo Personas</td><td>Proveer API REST o aprobar wrapper legacy</td><td>F1-F2</td></tr>
+        <tr><td>Equipo Cuentas/Altair</td><td>Proveer endpoint de validación de cuenta</td><td>F4</td></tr>
+        <tr><td>Infraestructura</td><td>Ambientes, PostgreSQL, Kafka, CI/CD, monitoreo</td><td>F1, F5</td></tr>
+        <tr><td>QA</td><td>Corrida paralela, tests de regresión, UAT</td><td>F2-F5</td></tr>
+        <tr><td>Operaciones</td><td>Scheduler (Control-M adapter), cutover, monitoreo post-go-live</td><td>F3-F5</td></tr>
+    </table>
+    </div>
+</section>
+
+<!-- ═══════ STACK TECNOLÓGICO ═══════ -->
+<section id="stack">
+    <h2><span class="icon">&#128736;</span> Stack Tecnológico Propuesto</h2>
+
+    <div class="grid-3">
+        <div class="card">
+            <div class="card-title">Backend</div>
+            <ul>
+                <li>Java 21 (LTS)</li>
+                <li>Spring Boot 3.3+</li>
+                <li>Spring Batch 5.x</li>
+                <li>Spring Data JPA + Hibernate</li>
+                <li>Spring Security + OAuth2</li>
+                <li>OpenAPI 3.0 (Springdoc)</li>
+            </ul>
+        </div>
+        <div class="card green">
+            <div class="card-title">Base de Datos</div>
+            <ul>
+                <li>PostgreSQL 16+</li>
+                <li>Flyway (migraciones)</li>
+                <li>HikariCP (connection pool)</li>
+                <li>Caffeine (caché local)</li>
+            </ul>
+        </div>
+        <div class="card purple">
+            <div class="card-title">Mensajería / Integración</div>
+            <ul>
+                <li>Apache Kafka (CDC, eventos)</li>
+                <li>IBM MQ (legacy temporario)</li>
+                <li>SFTP (archivos)</li>
+                <li>REST/OpenAPI (APIs)</li>
+            </ul>
+        </div>
+        <div class="card orange">
+            <div class="card-title">Batch / Scheduling</div>
+            <ul>
+                <li>Spring Batch 5.x</li>
+                <li>Quartz Scheduler</li>
+                <li>Control-M adapter (REST)</li>
+            </ul>
+        </div>
+        <div class="card teal">
+            <div class="card-title">Testing</div>
+            <ul>
+                <li>JUnit 5 + Mockito</li>
+                <li>Testcontainers (PostgreSQL)</li>
+                <li>Spring Cloud Contract</li>
+                <li>Gatling (performance)</li>
+                <li>Script comparador paralelo</li>
+            </ul>
+        </div>
+        <div class="card red">
+            <div class="card-title">Observabilidad</div>
+            <ul>
+                <li>Micrometer + Prometheus</li>
+                <li>Grafana (dashboards)</li>
+                <li>ELK / Loki (logs)</li>
+                <li>Spring Actuator (health)</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+</div><!-- .container -->
+
+<!-- FOOTER -->
+<div style="background:var(--primary); color:white; text-align:center; padding:24px; margin-top:48px; font-size:0.85rem;">
+    <p>Plan de Migración COBOL → Java — Sistema de Cajas de Seguridad / ACSE</p>
+    <p style="opacity:0.6; margin-top:4px;">Banco Santander | Basado en análisis del repositorio <code style="color:#90caf9;">sistemaCajas</code></p>
+</div>
+
+<script>
+document.querySelectorAll('.nav a').forEach(a => {
+    a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+});
+window.addEventListener('scroll', () => {
+    const sections = document.querySelectorAll('section[id]');
+    const links = document.querySelectorAll('.nav a');
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+    links.forEach(l => { l.classList.remove('active'); if (l.getAttribute('href') === '#' + current) l.classList.add('active'); });
+});
+</script>
+</body>
+</html>
